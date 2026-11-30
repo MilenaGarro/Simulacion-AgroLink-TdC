@@ -1,4 +1,4 @@
-# Simulador de Control de Temperatura — AgroLink
+# Simulador de Control de Temperatura - K4572 - Garro M
 
 Simulador web interactivo del sistema de control de temperatura para cámara frigorífica de camión de transporte refrigerado.  
 Desarrollado como parte del Trabajo Práctico Integrador de **Teoría de Control · UTN FRBA**.
