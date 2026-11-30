@@ -113,6 +113,21 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
 .chart-cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; padding: 0 8px 8px; }
 .chart-col { display: flex; flex-direction: column; gap: 4px; }
 /* Eliminar estilos viejos de grilla que ya no se usan */
+
+/* Modal fin de simulación */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,15,35,0.80);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:linear-gradient(160deg,#013a7a 0%,#015aa6 100%);border:1px solid rgba(100,180,255,0.35);border-radius:14px;padding:28px 28px 24px;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.5);text-align:center;animation:modalIn .22s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
+.modal-icon{font-size:38px;margin-bottom:10px;}
+.modal-title{font-size:18px;font-weight:700;color:#e8f8ff;margin-bottom:6px;}
+.modal-sub{font-size:12px;color:#a8c4e0;margin-bottom:18px;line-height:1.5;}
+.modal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;text-align:left;}
+.modal-stat{background:rgba(255,255,255,0.08);border-radius:8px;padding:8px 10px;}
+.modal-stat .ms-label{font-size:10px;color:#a8c4e0;text-transform:uppercase;letter-spacing:.06em;}
+.modal-stat .ms-value{font-size:14px;font-weight:700;color:#e8f8ff;margin-top:2px;}
+.modal-btns{display:flex;flex-direction:column;gap:8px;}
+
 </style>
 </head>
 <body>
@@ -163,8 +178,7 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
       <div class="metric">Estado <strong id="puertoState">Cerradas</strong></div>
       <div class="metric">Tiempo abierta <strong id="puertaTimer">&mdash;</strong></div>
       <div class="btn-row"><button class="btn btn-green" id="btnAbrirM" disabled>Abrir</button><button class="btn btn-outline" id="btnCerrarM" disabled>Cerrar</button></div>
-      <div class="ctrl-row" style="margin-top:4px;"><label>Apertura autom&aacute;tica (min) <span id="vDdur">3</span></label><input type="range" id="ddur" min="1" max="30" step="1" value="3"></div>
-      <button class="btn btn-warn" id="btnAbrirA" style="display:none" disabled>Abrir por <span id="ddurLabel">3</span> min</button>
+
     </div>
   </div>
   <div class="card">
@@ -277,7 +291,7 @@ function params(){
   return{kp:p('kp'),kd:p('kd'),ref:p('ref'),t0:p('t0'),dur:p('dur'),
     text_:p('text_'),R,C,tau:R*C,qfrio:p('qfrio'),qpuerta:p('qpuerta'),
     u1:p('u1'),u2:p('u2'),minOn:1,minOff:10,
-    ddur:Math.round(p('ddur'))};
+    };
 }
 function bindSlider(id,labelId,fmt){
   const el=document.getElementById(id),lbl=document.getElementById(labelId);
@@ -430,7 +444,10 @@ function simStep(){
     if(compState){onCount=1;logEvent('on','Compresor ON',k);}
     else{offCount=1;logEvent('off','Compresor OFF',k);}
   }
-  if(puertas&&puertaAutoMin>0){puertaTimer++;if(puertaTimer>=puertaAutoMin)cerrarPuertas();}
+  if(puertas){puertaTimer++;
+    const pt=document.getElementById('puertaTimer');
+    if(pt){const seg=puertaTimer*T_STEP;pt.textContent=seg>=60?Math.floor(seg/60)+'m '+Math.round(seg%60)+'s':seg+'s';}
+  }
   const aAct=compState?1:0,dAct=puertas?1:0;
   const yk1=thermalStep(yPrev,T_STEP,pr.text_,pr.R,pr.C,pr.qfrio,pr.qpuerta,aAct,dAct);
   const z=zonaCalc(ek);
@@ -447,10 +464,13 @@ function simStep(){
 function updateBtns(){
   const run=simState==='running',idle=simState==='idle',paused=simState==='paused';
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
-  set('btnRun',run);set('btnPause',idle||paused);set('btnStep',run);set('btnStop',idle);set('btnReset',run);
+  set('btnRun',!idle);set('btnPause',idle);set('btnStep',run);set('btnStop',idle);set('btnReset',run);
+  const pb=document.getElementById('btnPause');
+  if(pb){pb.innerHTML=paused?'&#x25B6; Reanudar':'&#x23F8; Pausa';pb.disabled=idle;}
 }
 function cerrarPuertasUI(){
-  puertas=false;puertaAutoMin=0;
+  puertas=false;puertaAutoMin=0;puertaTimer=0;
+  const pt=document.getElementById('puertaTimer');if(pt)pt.textContent='—';
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
   set('btnAbrirM',false);set('btnCerrarM',true);
   const ps=document.getElementById('puertoState');if(ps){ps.textContent='Cerradas';ps.style.color='var(--muted)';}
@@ -487,6 +507,12 @@ function startSim(){
   simState='running';updateBtns();initCharts();
   simTimer=setInterval(simStep,REAL_MS);
 }
+function resumeSim(){
+  if(simState!=='paused')return;
+  simState='running';updateBtns();
+  simTimer=setInterval(simStep,REAL_MS);
+  logEvent('info','Reanudada',k);
+}
 function pauseSim(){
   if(simState!=='running')return;
   clearInterval(simTimer);simTimer=null;simState='paused';
@@ -509,9 +535,35 @@ function endSim(){
   const pf=document.getElementById('progFill');if(pf)pf.style.width='100%';
   const dl=document.getElementById('simDurLabel');if(dl)dl.textContent='100%';
   updateBtns();
+  showFinModal();
 }
+function showFinModal(){
+  const pr=params();
+  const dur=Math.round(N*T_STEP/60);
+  const yArr=hist.y, eArr=hist.e, aArr=hist.a;
+  // Tiempo en rango permitido: temperatura entre -2 y 4 C
+  const enRango=yArr.length?Math.round(yArr.filter(v=>v>=-2&&v<=4).length/yArr.length*100):0;
+  // MAE en estado estable: usar segunda mitad de la simulacion como aproximacion del estado estable
+  const halfIdx=Math.floor(eArr.length/2);
+  const eStable=eArr.slice(halfIdx);
+  const mae=eStable.length?(eStable.reduce((s,v)=>s+Math.abs(v),0)/eStable.length).toFixed(3):'0';
+  // % tiempo compresor ON
+  const onPct=aArr.length?Math.round(aArr.filter(v=>v===1).length/aArr.length*100):0;
+  const sub=document.getElementById('modalSubtitle');
+  if(sub)sub.textContent='Duración: '+dur+' min · '+hist.t.length+' muestras registradas.';
+  const st=document.getElementById('modalStats');
+  if(st)st.innerHTML=
+    '<div class=modal-stat><div class=ms-label>Tiempo en rango permitido</div><div class=ms-value>'+enRango+'%</div></div>'+
+    '<div class=modal-stat><div class=ms-label>Error medio en estado estable</div><div class=ms-value>'+mae+' °C</div></div>'+
+    '<div class=modal-stat><div class=ms-label>Compresor ON</div><div class=ms-value>'+onPct+'%</div></div>'+
+    '<div class=modal-stat><div class=ms-label>Conmutaciones</div><div class=ms-value>'+switchCount+'</div></div>';
+  const m=document.getElementById('modalFin');
+  if(m)m.classList.add('active');
+}
+
 function abrirPuertasManual(){
   puertas=true;puertaTimer=0;puertaAutoMin=0;
+  const pt=document.getElementById('puertaTimer');if(pt)pt.textContent='0s';
   const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
   set('btnAbrirM',true);set('btnCerrarM',false);
   const ps=document.getElementById('puertoState');if(ps){ps.textContent='Abiertas';ps.style.color='#e05050';}
@@ -519,13 +571,7 @@ function abrirPuertasManual(){
   if(simState!=='idle')logEvent('pert','Puertas abiertas (manual)',k);
 }
 function cerrarPuertas(){cerrarPuertasUI();if(simState!=='idle')logEvent('pert','Puertas cerradas',k);}
-function abrirPuertasAuto(){
-  const dur=Math.round(p('ddur'));puertaAutoMin=dur;puertaTimer=0;puertas=true;
-  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
-  set('btnAbrirM',true);set('btnCerrarM',false);
-  const ps=document.getElementById('puertoState');if(ps){ps.textContent='Abiertas (auto '+dur+' min)';ps.style.color='#f0a830';}
-  if(simState!=='idle')logEvent('pert','Puertas abiertas auto '+dur+' min',k);
-}
+
 function buildExcel(){
   const pr=params(),wb=XLSX.utils.book_new();
   const hdr=['t(s)','t(min)','y(C)','f(C)','e(C)','u','a','d','Zona'],rows=[hdr];
@@ -564,21 +610,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   bindSlider('qpuerta','vQp',v=>v+' W');
   bindSlider('u1','vU1',v=>parseFloat(v).toFixed(2));
   bindSlider('u2','vU2',v=>parseFloat(v).toFixed(2));
-  bindSlider('ddur','vDdur',v=>{const dl=document.getElementById('ddurLabel');if(dl)dl.textContent=v;return v;});
   document.getElementById('rterm').addEventListener('input',updTau);
   document.getElementById('cterm').addEventListener('input',updTau);
   updTau();
-  document.getElementById('btnRun').addEventListener('click',startSim);
-  document.getElementById('btnPause').addEventListener('click',pauseSim);
+  document.getElementById('btnRun').addEventListener('click',()=>{if(simState==='paused')resumeSim();else startSim();});
+  document.getElementById('btnPause').addEventListener('click',()=>{if(simState==='running')pauseSim();else if(simState==='paused')resumeSim();});
   document.getElementById('btnStep').addEventListener('click',stepSim);
   document.getElementById('btnStop').addEventListener('click',stopSim);
   document.getElementById('btnReset').addEventListener('click',resetSim);
   document.getElementById('btnAbrirM').addEventListener('click',abrirPuertasManual);
   document.getElementById('btnCerrarM').addEventListener('click',cerrarPuertas);
-  const ba=document.getElementById('btnAbrirA');if(ba)ba.addEventListener('click',abrirPuertasAuto);
   document.getElementById('btnExport').addEventListener('click',exportExcel);
   resetSim();
 });
 </script>
+
+<div class="modal-overlay" id="modalFin">
+  <div class="modal-box">
+    <div class="modal-icon">&#x2705;</div>
+    <div class="modal-title">Simulaci&oacute;n finalizada</div>
+    <div class="modal-sub" id="modalSubtitle">Duraci&oacute;n completada correctamente.</div>
+    <div class="modal-stats" id="modalStats"></div>
+    <div class="modal-btns">
+      <button class="btn btn-green" onclick="buildExcel();" style="font-size:13px;padding:10px;">&#x2B07; Descargar Excel</button>
+      <button class="btn btn-blue" onclick="document.getElementById('modalFin').classList.remove('active')" style="font-size:12px;padding:8px;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
