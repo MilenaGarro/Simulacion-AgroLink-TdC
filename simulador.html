@@ -7,15 +7,23 @@
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
   :root {
-    --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
-    --border: #30363d; --text: #e6edf3; --muted: #8b949e;
-    --accent: #58a6ff; --green: #3fb950; --red: #f85149;
-    --yellow: #d29922; --purple: #bc8cff; --orange: #d18616;
+    --bg:     #032143;
+    --bg2:    #021a35;
+    --bg3:    #015aa6;
+    --border: rgba(41,120,200,0.35);
+    --text:   #e8f1fa;
+    --muted:  #a8c4e0;
+    --accent: #2978c8;
+    --green:  #81bf5f;
+    --red:    #f85149;
+    --yellow: #d29922;
+    --purple: #bc8cff;
+    --orange: #d18616;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
 
-  header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+  header { background: var(--bg2); border-bottom: 2px solid var(--green); padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
   header h1 { font-size: 15px; font-weight: 600; }
   header p { font-size: 12px; color: var(--muted); }
   .badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--muted); }
@@ -89,6 +97,21 @@
 <div class="layout">
 <aside>
 
+  <!-- Perturbación -->
+  <div class="card">
+    <h3>Perturbaciones</h3>
+    <div class="slider-row">
+      <label>Intensidad puerta <span id="dintVal">3.0</span></label>
+      <input type="range" id="dint" min="0.5" max="8" step="0.5" value="3">
+    </div>
+    <div class="slider-row">
+      <label>Duración (min) <span id="ddurVal">3</span></label>
+      <input type="range" id="ddur" min="1" max="15" step="1" value="3">
+    </div>
+    <button class="btn btn-warn" id="btnPert" style="background:var(--green);color:#032143;border-color:var(--green)">🚪 Abrir puerta ahora</button>
+    <p style="font-size:10px;color:var(--muted);margin-top:6px">Aplica la perturbación en el instante actual de la simulación</p>
+  </div>
+
   <!-- Parámetros del controlador -->
   <div class="card">
     <h3>Controlador PD</h3>
@@ -133,21 +156,6 @@
     </div>
   </div>
 
-  <!-- Perturbación -->
-  <div class="card">
-    <h3>Perturbaciones</h3>
-    <div class="slider-row">
-      <label>Intensidad puerta <span id="dintVal">3.0</span></label>
-      <input type="range" id="dint" min="0.5" max="8" step="0.5" value="3">
-    </div>
-    <div class="slider-row">
-      <label>Duración (min) <span id="ddurVal">3</span></label>
-      <input type="range" id="ddur" min="1" max="15" step="1" value="3">
-    </div>
-    <button class="btn btn-warn" id="btnPert">🚪 Abrir puerta ahora</button>
-    <p style="font-size:10px;color:var(--muted);margin-top:6px">Aplica la perturbación en el instante actual de la simulación</p>
-  </div>
-
   <!-- Simulación -->
   <div class="card">
     <h3>Simulación</h3>
@@ -155,7 +163,7 @@
       <label>Duración (horas) <span id="durVal">2</span></label>
       <input type="range" id="dur" min="1" max="8" step="1" value="2">
     </div>
-    <button class="btn btn-primary" id="btnRun" style="margin-bottom:6px">▶ Ejecutar simulación</button>
+    <button class="btn btn-primary" id="btnRun" style="background:var(--green);color:#032143;border-color:var(--green);margin-bottom:6px">▶ Ejecutar simulación</button>
     <button class="btn btn-secondary" id="btnReset">↺ Resetear parámetros</button>
   </div>
 
