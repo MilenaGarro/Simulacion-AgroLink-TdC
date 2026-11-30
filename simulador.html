@@ -28,7 +28,7 @@
   header p { font-size: 12px; color: var(--muted); }
   .badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--muted); }
 
-  .layout { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 53px); overflow: hidden; }
+  .layout { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 53px); overflow: hidden; min-height: 0; }
 
   /* ── Sidebar ── */
   aside { background: var(--bg2); border-right: 1px solid var(--border); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
@@ -69,9 +69,9 @@
   .dot-off { background: var(--muted); }
 
   /* ── Charts ── */
-  main { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  main { overflow-y: auto; padding: 12px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 8px; }
   .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .chart-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .chart-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; }
   .chart-box.wide { grid-column: 1 / -1; }
   .chart-label { font-size: 11px; color: var(--muted); padding: 8px 12px 0; font-weight: 600; }
 
@@ -260,12 +260,14 @@
   </div>
 
   <!-- Fila 4: perturbación ancho completo -->
+  <div class="chart-grid">
   <div class="chart-box wide">
     <div class="chart-label">d(t) — Perturbación: apertura de puertas de carga</div>
     <div class="legend-row">
       <div class="leg"><div class="leg-dot" style="background:#d29922"></div>d(t) — entrada de calor exterior</div>
     </div>
-    <div id="pD" style="height:120px"></div>
+    <div id="pD" style="height:180px"></div>
+  </div>
   </div>
 </main>
 </div>
@@ -376,9 +378,9 @@ function metricas(sim, pertList) {
 const LAYOUT_BASE = {
   paper_bgcolor:'transparent', plot_bgcolor:'transparent',
   margin:{l:46,r:10,t:6,b:30},
-  font:{color:'#8b949e', size:10},
-  xaxis:{gridcolor:'#21262d', zeroline:false, title:{text:'Tiempo (min)', standoff:4}},
-  yaxis:{gridcolor:'#21262d', zeroline:true, zerolinecolor:'#30363d'},
+  font:{color:'#a8c4e0', size:10},
+  xaxis:{gridcolor:'rgba(41,120,200,0.25)', zeroline:false, title:{text:'Tiempo (min)', standoff:4}},
+  yaxis:{gridcolor:'rgba(41,120,200,0.25)', zeroline:true, zerolinecolor:'rgba(129,191,95,0.5)'},
   showlegend:false, hovermode:'x unified'
 };
 const CFG = {displayModeBar:false, responsive:true};
