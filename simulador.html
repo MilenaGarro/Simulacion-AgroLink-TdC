@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simulador AgroLink — Control Térmico</title>
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
 :root{
   --dark:#032143;--mid:#015aa6;--light:#2978c8;
@@ -28,31 +27,32 @@ header .hsub{font-size:11px;color:var(--muted);}
 .badge.err{background:rgba(224,82,82,0.18);border-color:var(--red);color:var(--red);}
 .layout{display:grid;grid-template-columns:285px 1fr;flex:1;min-height:0;overflow:hidden;}
 aside{background:rgba(2,26,53,0.6);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;gap:0;}
-.card{border-bottom:1px solid var(--border2);padding:12px 14px;}
-.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--green);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;}
+.card{background:#015aa6;border:1px solid rgba(100,180,255,0.20);border-radius:10px;margin:6px 8px 0;padding:10px 8px;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#81bf5f;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;}
 .card-title .toggle{font-size:14px;color:var(--muted2);transition:transform .2s;}
 .card-title.collapsed .toggle{transform:rotate(-90deg);}
 .card-body{display:flex;flex-direction:column;gap:9px;}
 .card-body.hidden{display:none;}
 /* Estilo original de controles */
 .ctrl-row{display:flex;flex-direction:column;gap:4px;margin-bottom:2px;}
-.ctrl-row label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
-.ctrl-row label span{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;min-width:38px;text-align:right;}
-.ctrl-row input[type=range]{width:100%;accent-color:var(--green);cursor:pointer;height:4px;margin:2px 0;}
+.ctrl-row label{display:flex;justify-content:flex-start;align-items:center;gap:4px;font-size:12px;color:#c4dcf0;}
+.ctrl-row label span{color:#e8f8ff;font-weight:700;font-variant-numeric:tabular-nums;min-width:38px;text-align:right;margin-left:auto;flex-shrink:0;}
+.ctrl-row input[type=range]{width:100%;accent-color:#2978c8;cursor:pointer;height:4px;margin:2px 0;vertical-align:middle;}
 .ctrl-row input[type=range]:disabled{opacity:.35;cursor:not-allowed;}
 .ctrl-row select{width:100%;background:rgba(1,60,120,0.4);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-size:12px;cursor:pointer;}
 /* tooltip info */
-.info-wrap{display:inline-flex;align-items:center;gap:4px;position:relative;}
-.info-wrap .i-btn{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(41,120,200,0.35);color:var(--muted);font-size:9px;font-weight:700;cursor:help;border:1px solid var(--border2);flex-shrink:0;line-height:1;}
+.info-wrap{display:inline-flex;align-items:center;gap:4px;position:relative;flex-shrink:1;}
+.ctrl-row label>.info-wrap{flex:1;min-width:0;}
+.info-wrap .i-btn{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;min-width:14px;min-height:14px;border-radius:50%;background:rgba(41,120,200,0.35);color:var(--muted);font-size:9px;font-weight:700;cursor:help;border:1px solid var(--border2);flex-shrink:0;line-height:1;box-sizing:content-box;padding:0;}
 .i-btn:hover + .i-tip, .i-btn:focus + .i-tip{display:block;}
-.i-tip{display:none;position:absolute;left:18px;top:-4px;z-index:100;background:#021a35;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:10px;color:var(--muted);width:200px;line-height:1.5;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.5);}
+.i-tip{display:none;text-transform:none;letter-spacing:normal;font-weight:400;position:absolute;left:18px;top:-4px;z-index:100;background:#021a35;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:10px;color:var(--muted);width:200px;line-height:1.5;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.5);}
 /* botones */
-.btn{width:100%;padding:7px;border-radius:6px;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
-.btn-green{background:var(--green);color:#021a35;border-color:var(--green);}
-.btn-green:hover{background:var(--green2);}
+.btn{width:100%;padding:8px 10px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;letter-spacing:.02em;}
+.btn-green{background:linear-gradient(135deg,#8fd162 0%,#5cb33a 100%);color:#011a30;box-shadow:0 2px 8px rgba(92,179,58,0.35);}
+.btn-green:hover{background:linear-gradient(135deg,#9fdc72,#6ac844);box-shadow:0 3px 12px rgba(92,179,58,0.5);transform:translateY(-1px);}
 .btn-green:disabled{opacity:.4;cursor:not-allowed;}
-.btn-blue{background:var(--light);color:#fff;border-color:var(--light);}
-.btn-blue:hover{opacity:.85;}
+.btn-blue{background:linear-gradient(135deg,#2978c8,#1a5fa0);color:#fff;box-shadow:0 2px 8px rgba(41,120,200,0.3);}
+.btn-blue:hover{background:linear-gradient(135deg,#3a8dd8,#2270b8);box-shadow:0 3px 12px rgba(41,120,200,0.5);transform:translateY(-1px);}
 .btn-blue:disabled{opacity:.4;cursor:not-allowed;}
 .btn-outline{background:transparent;color:var(--muted);border-color:var(--border);}
 .btn-outline:hover{background:var(--bg2);}
@@ -107,6 +107,12 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
 .leg{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--muted2);}
 .leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
 .zoom-toggle{float:right;font-size:9px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer;color:var(--muted);margin-top:5px;margin-right:8px;}
+
+/* Layout de graficos */
+.chart-full { padding: 6px 8px 0; }
+.chart-cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; padding: 0 8px 8px; }
+.chart-col { display: flex; flex-direction: column; gap: 4px; }
+/* Eliminar estilos viejos de grilla que ya no se usan */
 </style>
 </head>
 <body>
@@ -117,15 +123,9 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     <div class="htitle">🚛 Simulador de Control Térmico</div>
     <div class="hsub">UTN FRBA · Teoría de Control · Milena Leila Garro</div>
   </div>
-  <div class="hbadge">
-    <span class="badge" id="badgeCtrl">Control PD</span>
-    <span class="badge" id="badgeComp">APAGADO</span>
-    <span class="badge" id="badgeZona">—</span>
-    <span class="badge" id="badgePuerta">Puertas cerradas</span>
-  </div>
+
 </header>
 <div class="layout">
-<aside><div class="layout">
 <aside>
   <div class="card">
     <div class="card-title">&#x25B6; Ejecuci&oacute;n</div>
@@ -147,26 +147,38 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)">&#x2699; Configuraci&oacute;n <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x2699; Configuraci&oacute;n<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:220px;">Controlador PD: u(k) = Kp&middot;e(k) + Kd&middot;&Delta;e(k)<br>u(k) &lt; u_inf &rarr; compresor ON<br>u(k) &gt; u_sup &rarr; compresor OFF<br><em>u_inf y u_sup en Par&aacute;metros avanzados</em></span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="ctrl-row"><label>Kp &mdash; ganancia proporcional <span id="vKp">1.00</span></label><input type="range" id="kp" min="0.1" max="10" step="0.1" value="1"></div>
       <div class="ctrl-row"><label>Kd &mdash; ganancia derivativa <span id="vKd">30</span></label><input type="range" id="kd" min="0" max="300" step="5" value="30"></div>
-      <div class="ctrl-row"><label>Umbral inferior u_inf <span id="vU1">-0.50</span></label><input type="range" id="u1" min="-5" max="0" step="0.1" value="-0.5"></div>
-      <div class="ctrl-row"><label>Umbral superior u_sup <span id="vU2">0.50</span></label><input type="range" id="u2" min="0" max="5" step="0.1" value="0.5"></div>
-      <div style="font-size:10px;color:var(--muted2);line-height:1.4;">u(k) &lt; u_inf &rarr; encender &middot; u(k) &gt; u_sup &rarr; apagar</div>
+
       <div class="ctrl-row"><label>T&deg; referencia (&deg;C) <span id="vRef">1.0</span></label><input type="range" id="ref" min="-5" max="10" step="0.5" value="1"></div>
       <div class="ctrl-row"><label>T&deg; inicial c&aacute;mara (&deg;C) <span id="vT0">3</span></label><input type="range" id="t0" min="-10" max="30" step="1" value="3"></div>
       <div class="ctrl-row"><label>Duraci&oacute;n simulaci&oacute;n (min) <span id="vDur">60</span></label><input type="range" id="dur" min="30" max="480" step="30" value="60"></div>
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">La apertura de puertas introduce calor exterior a la c&aacute;mara (Qpuerta), perturbando el sistema. El aporte exacto se configura en par&aacute;metros avanzados.</span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">La apertura de puertas introduce calor exterior a la c&aacute;mara (Qpuerta), perturbando el sistema t&eacute;rmico. El aporte exacto se configura en par&aacute;metros avanzados.</span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="metric">Estado <strong id="puertoState">Cerradas</strong></div>
       <div class="metric">Tiempo abierta <strong id="puertaTimer">&mdash;</strong></div>
-      <div class="btn-row"><button class="btn btn-warn" id="btnAbrirM" disabled>Abrir</button><button class="btn btn-outline" id="btnCerrarM" disabled>Cerrar</button></div>
+      <div class="btn-row"><button class="btn btn-green" id="btnAbrirM" disabled>Abrir</button><button class="btn btn-outline" id="btnCerrarM" disabled>Cerrar</button></div>
       <div class="ctrl-row" style="margin-top:4px;"><label>Apertura autom&aacute;tica (min) <span id="vDdur">3</span></label><input type="range" id="ddur" min="1" max="30" step="1" value="3"></div>
       <button class="btn btn-warn" id="btnAbrirA" style="display:none" disabled>Abrir por <span id="ddurLabel">3</span> min</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title collapsed" onclick="toggleCard(this)"><span class="info-wrap">&#x1F52C; Par&aacute;metros avanzados<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:240px;">Modelo t&eacute;rmico (ODE exacta):<br>T(t+dt) = T_eq + (T(t)&minus;T_eq)&middot;e<sup>&minus;dt/&tau;</sup><br>T_eq = Text + (Qpuerta&middot;d &minus; Qfr&iacute;o&middot;a)&middot;R<br>&tau; = R&middot;C</span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-body hidden">
+      <div class="ctrl-row"><label><span class="info-wrap">T exterior (&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Temperatura ambiente fuera del cami&oacute;n. En verano en Argentina puede ser 35&ndash;40&deg;C.</span></span><span id="vText">20</span></label><input type="range" id="text_" min="-10" max="45" step="1" value="20"></div>
+      <div class="ctrl-row"><label><span class="info-wrap">R t&eacute;rmica (&deg;C/W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Aislaci&oacute;n de la c&aacute;mara. Mayor R = mejor aislaci&oacute;n. Para un cami&oacute;n frigor&iacute;fico t&iacute;pico: 0.01&ndash;0.03 &deg;C/W.</span></span><span id="vR">0.015</span></label><input type="range" id="rterm" min="0.005" max="0.05" step="0.001" value="0.015"></div>
+      <div class="ctrl-row"><label><span class="info-wrap">C t&eacute;rmica (J/&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Masa t&eacute;rmica equivalente del contenido (carga + aire + paredes). Mayor C = cambios m&aacute;s lentos. Rango t&iacute;pico: 10.000&ndash;50.000 J/&deg;C.</span></span><span id="vC">20000</span></label><input type="range" id="cterm" min="5000" max="80000" step="1000" value="20000"></div>
+      <div class="metric">&tau; = R&middot;C &nbsp;<strong id="vTau">300 s</strong></div>
+      <div class="ctrl-row"><label><span class="info-wrap">Qfr&iacute;o (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Potencia frigor&iacute;fica del compresor cuando est&aacute; encendido. Una unidad Carrier Supra 850 entrega ~2.500 W a 0&deg;C. Valor 500 W es conservador para ilustrar la din&aacute;mica; aumeNtalo para ver c&oacute;mo el controlador estabiliza m&aacute;s r&aacute;pido.</span></span><span id="vQf">500</span></label><input type="range" id="qfrio" min="100" max="5000" step="100" value="500"></div>
+      <div class="ctrl-row"><label><span class="info-wrap">Qpuerta (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Calor que ingresa al abrir las puertas (conducci&oacute;n + convecci&oacute;n + infiltraci&oacute;n de aire caliente). Estimado: 200&ndash;600 W seg&uacute;n duraci&oacute;n y diferencia de temperatura.</span></span><span id="vQp">300</span></label><input type="range" id="qpuerta" min="50" max="1000" step="50" value="300">
+      <div class="ctrl-row"><label><span class="info-wrap">Umbral inferior u_inf<span class="i-btn" tabindex="0">i</span><span class="i-tip">Umbral de control por debajo del cual el compresor enciende: u(k) &lt; u_inf &rarr; ON. Valor negativo: el controlador debe detectar que la temperatura sube.</span></span><span id="vU1">-0.50</span></label><input type="range" id="u1" min="-5" max="0" step="0.1" value="-0.5"></div>
+      <div class="ctrl-row"><label><span class="info-wrap">Umbral superior u_sup<span class="i-btn" tabindex="0">i</span><span class="i-tip">Umbral de control por encima del cual el compresor apaga: u(k) &gt; u_sup &rarr; OFF. Junto con u_inf define la banda de histeresis del relé.</span></span><span id="vU2">0.50</span></label><input type="range" id="u2" min="0" max="5" step="0.1" value="0.5"></div>
+</div>
     </div>
   </div>
   <div class="card">
@@ -206,600 +218,356 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
       <div class="metric">Muestras fuera de zona <strong id="qFalla">&mdash;</strong></div>
     </div>
   </div>
-  <div class="card">
-    <div class="card-title collapsed" onclick="toggleCard(this)">&#x1F52C; Par&aacute;metros avanzados <span class="toggle">&#x25be;</span></div>
-    <div class="card-body hidden">
-      <div style="font-size:10px;color:var(--muted2);line-height:1.4;margin-bottom:4px;">Modelo: C&middot;dy/dt = (Text&minus;y)/R + Qpuerta&middot;d(t) &minus; Qfr&iacute;o&middot;a(t)</div>
-      <div class="ctrl-row"><label><span class="info-wrap">T&deg; exterior Text (&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Temperatura ambiente fuera del cami&oacute;n. En verano puede superar 35&ndash;40&deg;C, agravando el trabajo del equipo de fr&iacute;o.</span></span><span id="vText">20</span></label><input type="range" id="text_" min="-10" max="45" step="1" value="20"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Resistencia t&eacute;rmica R (&deg;C/W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Aislaci&oacute;n de la c&aacute;mara. Mayor R = mejor aislaci&oacute;n. Para un cami&oacute;n frigor&iacute;fico t&iacute;pico: 0.01&ndash;0.03 &deg;C/W.</span></span><span id="vR">0.015</span></label><input type="range" id="rterm" min="0.005" max="0.05" step="0.001" value="0.015"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Capacidad t&eacute;rmica C (J/&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Masa t&eacute;rmica equivalente del contenido (carga + aire + paredes). Mayor C = cambios m&aacute;s lentos. Rango t&iacute;pico: 10.000&ndash;50.000 J/&deg;C.</span></span><span id="vC">20000</span></label><input type="range" id="cterm" min="5000" max="80000" step="1000" value="20000"></div>
-      <div class="metric">&tau; = R&middot;C <strong id="vTau">300 s</strong></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Qfr&iacute;o (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Potencia frigor&iacute;fica del compresor cuando est&aacute; encendido. Una unidad Carrier Supra 850 entrega ~2.500 W a 0&deg;C. Valor 500 W es conservador para ilustrar la din&aacute;mica; aumeNtalo para ver c&oacute;mo el controlador estabiliza m&aacute;s r&aacute;pido.</span></span><span id="vQf">500</span></label><input type="range" id="qfrio" min="100" max="5000" step="100" value="500"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Qpuerta (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Calor que ingresa al abrir las puertas (conducci&oacute;n + convecci&oacute;n + infiltraci&oacute;n de aire caliente). Estimado: 200&ndash;600 W seg&uacute;n duraci&oacute;n y diferencia de temperatura.</span></span><span id="vQp">300</span></label><input type="range" id="qpuerta" min="50" max="1000" step="50" value="300"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">OFF m&iacute;nimo (ciclos)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Ciclos m&iacute;nimos apagado antes de poder encender. Protege el compresor de arranques frecuentes. Cada ciclo = 60 s.</span></span><span id="vMinOff">10</span></label><input type="range" id="minOff" min="1" max="20" step="1" value="10"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">ON m&iacute;nimo (ciclos)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Ciclos m&iacute;nimos encendido antes de poder apagar. Evita ciclos muy cortos de operaci&oacute;n.</span></span><span id="vMinOn">1</span></label><input type="range" id="minOn" min="1" max="10" step="1" value="1"></div>
-    </div>
-  </div>
+
   <div class="card">
     <div class="card-title" onclick="toggleCard(this)">&#x1F4CB; Registro de eventos <span class="toggle">&#x25be;</span></div>
     <div class="card-body"><div class="evlog" id="evlog"></div></div>
   </div>
 </aside>
 <main id="mainArea">
-  <div class="chart-grid2">
-    <div class="cbox"><button class="zoom-toggle" id="zoomToggleY" onclick="toggleZoomY()">Zoom &plusmn;5&deg;C</button><div class="clabel">y(t) &mdash; Temperatura de la c&aacute;mara</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#4a9eff"></div>y(t)</div><div class="leg"><div class="leg-dot" style="background:#aaa"></div>Referencia</div><div class="leg"><div class="leg-dot" style="background:rgba(129,191,95,0.3)"></div>Zona &minus;2 a 4&deg;C</div></div><div id="pY" style="height:195px"></div></div>
-    <div class="cbox"><div class="clabel">e(k) &mdash; Error = r &minus; f(k)</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#bc8cff"></div>e(k)</div><div class="leg"><div class="leg-dot" style="background:rgba(129,191,95,.3)"></div>Normal &le;1&deg;C</div><div class="leg"><div class="leg-dot" style="background:rgba(212,160,23,.3)"></div>Desv&iacute;o 1&ndash;3&deg;C</div><div class="leg"><div class="leg-dot" style="background:rgba(224,82,82,.3)"></div>Cr&iacute;tico &gt;3&deg;C</div></div><div id="pE" style="height:195px"></div></div>
-    <div class="cbox"><div class="clabel">&Delta;e(k) &mdash; Variaci&oacute;n del error</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#c478f0"></div>&Delta;e(k) = e(k) &minus; e(k&minus;1)</div></div><div id="pDE" style="height:195px"></div></div>
+  <!-- y(t) full width -->
+  <div class="chart-full">
+    <div class="cbox">
+      <button class="zoom-toggle" id="zoomToggleY" onclick="toggleZoomY()">Zoom &plusmn;5&deg;C</button>
+      <div class="clabel">y(t) &mdash; Temperatura de la c&aacute;mara</div>
+      <div class="clegend"><div class="leg"><div class="leg-dot" style="background:#4a9eff"></div>y(t)</div><div class="leg"><div class="leg-dot" style="background:#81bf5f"></div>Referencia</div></div>
+      <div id="pY" style="height:220px"></div>
+    </div>
   </div>
-  <div class="chart-grid2">
-    <div class="cbox"><div class="clabel">u(k) &mdash; Se&ntilde;al del controlador PD</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#f0a040"></div>u(k)</div><div class="leg"><div class="leg-dot" style="background:#81bf5f"></div>u_inf</div><div class="leg"><div class="leg-dot" style="background:#e05252"></div>u_sup</div></div><div id="pU" style="height:160px"></div></div>
-    <div class="cbox"><div class="clabel">a(k) &mdash; Orden al actuador (compresor)</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#3fb950"></div>ON=1</div><div class="leg"><div class="leg-dot" style="background:#555"></div>OFF=0</div></div><div id="pA" style="height:160px"></div></div>
-  </div>
-  <div class="chart-grid2">
-    <div class="cbox"><div class="clabel">f(k) &mdash; Sensor Teltonika BTSMP1</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#3fb950"></div>f(k) = round(y,2)</div></div><div id="pF" style="height:160px"></div></div>
-    <div class="cbox"><div class="clabel">d(t) &mdash; Perturbaci&oacute;n: apertura de puertas</div><div class="clegend"><div class="leg"><div class="leg-dot" style="background:#d4a017"></div>d(t) en Watts</div></div><div id="pD" style="height:160px"></div></div>
+  <!-- 2 columnas: izq a(k) d(t) f(k) | der e(k) u(k) Δe(k) -->
+  <div class="chart-cols2">
+    <div class="chart-col">
+      <div class="cbox"><div class="clabel">a(k) &mdash; Actuador (compresor)</div><div id="pA" style="height:150px"></div></div>
+      <div class="cbox"><div class="clabel">d(t) &mdash; Perturbaci&oacute;n: apertura de puertas</div><div id="pD" style="height:150px"></div></div>
+      <div class="cbox"><div class="clabel">f(k) &mdash; Sensor Teltonika BTSMP1</div><div id="pF" style="height:150px"></div></div>
+    </div>
+    <div class="chart-col">
+      <div class="cbox"><div class="clabel">e(k) &mdash; Error = r &minus; f(k)</div><div id="pE" style="height:150px"></div></div>
+      <div class="cbox"><div class="clabel">u(k) &mdash; Se&ntilde;al de control PD</div><div id="pU" style="height:150px"></div></div>
+      <div class="cbox"><div class="clabel">&Delta;e(k) &mdash; Variaci&oacute;n del error</div><div id="pDE" style="height:150px"></div></div>
+    </div>
   </div>
 </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const T_STEP=60, REAL_MS=1000;
-let simState='idle', simTimer=null, zoomY=false;
-let hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[],kp:[],kd:[],ordSol:[],puertas:[]};
-let events=[], k=0, N=0, puertas=false, puertaTimer=0, puertaAutoMin=0;
-let compState=false, onCount=0, offCount=0, ePrev=0, fPrev=0, yPrev=0;
-let switchCount=0, onTotal=0, inZonaCrit=false;
+'use strict';
+const T_STEP=60,REAL_MS=1000;
+let simState='idle',simTimer=null;
+let hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};
+let events=[],k=0,N=0;
+let puertas=false,puertaTimer=0,puertaAutoMin=0;
+let compState=false,onCount=0,offCount=0,ePrev=0,yPrev=0;
+let switchCount=0;
+const ZCOLORS=['#2978c8','#81bf5f','#f0a830','#e05050'];
+const ZNAMES=['Normal','Desv. leve','Desviación','Crítico'];
 
 function toggleCard(el){el.classList.toggle('collapsed');el.nextElementSibling.classList.toggle('hidden');}
+function toggleZoomY(){
+  const btn=document.getElementById('zoomToggleY');
+  if(!btn||!hist.y.length)return;
+  const pr=params();
+  if(btn.dataset.zoomed==='1'){Plotly.relayout('pY',{'yaxis.autorange':true});btn.textContent='Zoom ±5°C';btn.dataset.zoomed='0';}
+  else{Plotly.relayout('pY',{'yaxis.range':[pr.ref-5,pr.ref+5]});btn.textContent='Zoom auto';btn.dataset.zoomed='1';}
+}
 function p(id){return parseFloat(document.getElementById(id).value);}
 function params(){
   const R=p('rterm'),C=p('cterm');
   return{kp:p('kp'),kd:p('kd'),ref:p('ref'),t0:p('t0'),dur:p('dur'),
     text_:p('text_'),R,C,tau:R*C,qfrio:p('qfrio'),qpuerta:p('qpuerta'),
-    u1:p('u1'),u2:p('u2'),minOn:Math.round(p('minOn')),minOff:Math.round(p('minOff')),
+    u1:p('u1'),u2:p('u2'),minOn:1,minOff:10,
     ddur:Math.round(p('ddur'))};
 }
-
 function bindSlider(id,labelId,fmt){
   const el=document.getElementById(id),lbl=document.getElementById(labelId);
+  if(!el||!lbl)return;
   const upd=()=>{lbl.textContent=fmt?fmt(el.value):el.value;};
-  el.addEventListener('input',upd); upd();
+  el.addEventListener('input',upd);upd();
 }
-bindSlider('kp','vKp',v=>parseFloat(v).toFixed(2));
-bindSlider('kd','vKd',v=>parseFloat(v).toFixed(0));
-bindSlider('ref','vRef',v=>parseFloat(v).toFixed(1));
-bindSlider('t0','vT0',v=>parseFloat(v).toFixed(0));
-bindSlider('dur','vDur',v=>v);
-bindSlider('text_','vText',v=>v);
-bindSlider('rterm','vR',v=>parseFloat(v).toFixed(3));
-bindSlider('cterm','vC',v=>parseInt(v).toLocaleString());
-bindSlider('qfrio','vQf',v=>v);
-bindSlider('qpuerta','vQp',v=>v);
-bindSlider('u1','vU1',v=>parseFloat(v).toFixed(2));
-bindSlider('u2','vU2',v=>parseFloat(v).toFixed(2));
-bindSlider('minOn','vMinOn',v=>v);
-bindSlider('minOff','vMinOff',v=>v);
-bindSlider('ddur','vDdur',v=>{document.getElementById('ddurLabel').textContent=v;return v;});
-function updTau(){document.getElementById('vTau').textContent=Math.round(p('rterm')*p('cterm'))+' s';}
-document.getElementById('rterm').addEventListener('input',updTau);
-document.getElementById('cterm').addEventListener('input',updTau);
-updTau();
-document.getElementById('kp').addEventListener('change',()=>{if(simState!=='idle')logEvent('ctrl','Kp = '+parseFloat(document.getElementById('kp').value).toFixed(2),k);});
-document.getElementById('kd').addEventListener('change',()=>{if(simState!=='idle')logEvent('ctrl','Kd = '+parseFloat(document.getElementById('kd').value).toFixed(0),k);});
-
-// MODELO TERMICO: solucion exacta T(t+dt) = T_eq + (T(t) - T_eq)*exp(-dt/tau)
-// T_eq = Text + (Qpuerta*d - Qfrio*a)*R
+function updTau(){const el=document.getElementById('vTau');if(el)el.textContent=Math.round(p('rterm')*p('cterm'))+' s';}
 function thermalStep(yp,dt,text_,R,C,qfrio,qpuerta,aAct,dAct){
-  const tau=R*C;
-  const T_eq=text_+(qpuerta*dAct-qfrio*aAct)*R;
+  const tau=R*C,T_eq=text_+(qpuerta*dAct-qfrio*aAct)*R;
   return T_eq+(yp-T_eq)*Math.exp(-dt/tau);
 }
-
-// Zonas: 0=Normal(<=1), 1=Desviado(1-2), 2=Alto(2-3), 3=Critico(>3)
 function zonaCalc(e){const ae=Math.abs(e);if(ae<=1)return 0;if(ae<=2)return 1;if(ae<=3)return 2;return 3;}
-
 function logEvent(tipo,msg,cycle){
   const tMin=(cycle*T_STEP/60).toFixed(0);
   events.push({t:parseFloat(tMin),tipo,msg});
-  const cls=tipo==='on'?'ev-on':tipo==='off'?'ev-off':tipo==='pert'?'ev-pert':tipo==='warn'?'ev-warn':'';
+  const cls=tipo==='on'?'ev-on':tipo==='off'?'ev-off':tipo==='pert'?'ev-pert':'';
   const div=document.createElement('div');
   div.className='evrow '+cls;
   div.innerHTML='<span class="evt">'+tMin+"'</span><span class=\"evm\">"+msg+'</span>';
-  document.getElementById('evlog').prepend(div);
+  const log=document.getElementById('evlog');if(log)log.prepend(div);
 }
-</script>
-<script>
-// ============================================================
-// GRAFICOS - setup Plotly
-// ============================================================
-const ZCOLORS=['#2978c8','#81bf5f','#f0a830','#e05050'];
-const ZNAMES=['Normal','Desv. leve','Desviación','Crítico'];
 
-function mkLayout(title,yaxis,shapes){
-  return{
-    paper_bgcolor:'transparent',plot_bgcolor:'transparent',
+function mkLayout(title,yaxisExtra){
+  return{paper_bgcolor:'transparent',plot_bgcolor:'transparent',
     font:{color:'#9ab3cc',size:10,family:'Inter,sans-serif'},
     margin:{t:28,r:10,b:34,l:46},
     title:{text:title,font:{size:11,color:'#c8dff0'},x:0.01,xanchor:'left'},
     xaxis:{color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)',title:'Tiempo (min)'},
-    yaxis:{...yaxis,color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)'},
-    shapes:shapes||[],
-    showlegend:false,
-    hovermode:'x unified'
-  };
+    yaxis:{...yaxisExtra,color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)'},
+    showlegend:false,hovermode:'x unified'};
 }
-
 function initCharts(){
   const cfg={responsive:true,displayModeBar:false};
-
-  // y(t) temperatura real + referencia
   Plotly.newPlot('pY',[
-    {x:[],y:[],name:'y(t) Temp',mode:'lines',line:{color:'#2978c8',width:1.5},fill:'tozeroy',fillcolor:'rgba(41,120,200,0.07)'},
+    {x:[],y:[],name:'y(t)',mode:'lines',line:{color:'#4a9eff',width:1.5},fill:'tozeroy',fillcolor:'rgba(74,158,255,0.07)'},
     {x:[],y:[],name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
   ],mkLayout('y(t) — Temperatura de cámara',{title:'°C'}),cfg);
-
-  // e(k) error
   Plotly.newPlot('pE',[
-    {x:[],y:[],name:'e(k)',mode:'lines',line:{color:'#f0a830',width:1.5},fill:'tozeroy',fillcolor:'rgba(240,168,48,0.07)'}
-  ],mkLayout('e(k) — Error',{title:'°C'}),cfg);
-
-  // Δe variación del error (nuevo gráfico requerido)
+    {x:[],y:[],name:'e(k)',mode:'lines',line:{color:'#bc8cff',width:1.5},fill:'tozeroy',fillcolor:'rgba(188,140,255,0.07)'}
+  ],mkLayout('e(k) — Error = r − f(k)',{title:'°C'}),cfg);
   Plotly.newPlot('pDE',[
     {x:[],y:[],name:'Δe(k)',mode:'lines',line:{color:'#c478f0',width:1.5},fill:'tozeroy',fillcolor:'rgba(196,120,240,0.07)'}
   ],mkLayout('Δe(k) — Variación del error',{title:'°C/ciclo'}),cfg);
-
-  // u(k) señal de control PD
   Plotly.newPlot('pU',[
-    {x:[],y:[],name:'u(k)',mode:'lines',line:{color:'#2978c8',width:1.5}},
+    {x:[],y:[],name:'u(k)',mode:'lines',line:{color:'#f0a040',width:1.5}},
     {x:[],y:[],name:'u_inf',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dot'}},
-    {x:[],y:[],name:'u_sup',mode:'lines',line:{color:'#e05050',width:1,dash:'dot'}}
+    {x:[],y:[],name:'u_sup',mode:'lines',line:{color:'#e05252',width:1,dash:'dot'}}
   ],mkLayout('u(k) — Señal de control PD',{title:'u.a.'}),cfg);
-
-  // a(k) estado actuador
   Plotly.newPlot('pA',[
-    {x:[],y:[],name:'a(k)',mode:'lines',line:{color:'#81bf5f',width:1.5},fill:'tozeroy',fillcolor:'rgba(129,191,95,0.15)'}
+    {x:[],y:[],name:'a(k)',mode:'lines',line:{color:'#3fb950',width:1.5},fill:'tozeroy',fillcolor:'rgba(63,185,80,0.15)'}
   ],mkLayout('a(k) — Actuador (compresor)',{title:'',tickvals:[0,1],ticktext:['OFF','ON']}),cfg);
-
-  // d(t) perturbación puertas
+  Plotly.newPlot('pF',[
+    {x:[],y:[],name:'f(k)',mode:'lines',line:{color:'#3fb950',width:1.5}}
+  ],mkLayout('f(k) — Sensor Teltonika BTSMP1',{title:'°C'}),cfg);
   Plotly.newPlot('pD',[
-    {x:[],y:[],name:'d(t)',mode:'lines',line:{color:'#e05050',width:1.5},fill:'tozeroy',fillcolor:'rgba(224,80,80,0.15)'}
-  ],mkLayout('d(t) — Perturbación (puertas abiertas)',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}),cfg);
+    {x:[],y:[],name:'d(t)',mode:'lines',line:{color:'#d4a017',width:1.5},fill:'tozeroy',fillcolor:'rgba(212,160,23,0.15)'}
+  ],mkLayout('d(t) — Perturbación: apertura de puertas',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}),cfg);
 }
-
 function redrawCharts(){
   if(!hist.t.length)return;
-  const tMin=hist.t.map(v=>+(v/60).toFixed(2));
-  const pr=params();
-
-  Plotly.react('pY',[
-    {x:tMin,y:hist.y,name:'y(t)',mode:'lines',line:{color:'#2978c8',width:1.5},fill:'tozeroy',fillcolor:'rgba(41,120,200,0.07)'},
-    {x:tMin,y:hist.t.map(()=>pr.ref),name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
-  ],mkLayout('y(t) — Temperatura de cámara',{title:'°C'}));
-
-  Plotly.react('pE',[
-    {x:tMin,y:hist.e,name:'e(k)',mode:'lines',line:{color:'#f0a830',width:1.5},fill:'tozeroy',fillcolor:'rgba(240,168,48,0.07)'}
-  ],mkLayout('e(k) — Error',{title:'°C'}));
-
-  // Δe(k) = e(k) - e(k-1)
+  const pr=params(),tMin=hist.t.map(v=>+(v/60).toFixed(2));
   const de=hist.e.map((v,i)=>i===0?0:v-hist.e[i-1]);
-  Plotly.react('pDE',[
-    {x:tMin,y:de,name:'Δe(k)',mode:'lines',line:{color:'#c478f0',width:1.5},fill:'tozeroy',fillcolor:'rgba(196,120,240,0.07)'}
-  ],mkLayout('Δe(k) — Variación del error',{title:'°C/ciclo'}));
-
+  Plotly.react('pY',[
+    {x:tMin,y:hist.y,name:'y(t)',mode:'lines',line:{color:'#4a9eff',width:1.5},fill:'tozeroy',fillcolor:'rgba(74,158,255,0.07)'},
+    {x:tMin,y:tMin.map(()=>pr.ref),name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
+  ],mkLayout('y(t) — Temperatura',{title:'°C'}));
+  Plotly.react('pE',[{x:tMin,y:hist.e,name:'e(k)',mode:'lines',line:{color:'#bc8cff',width:1.5},fill:'tozeroy',fillcolor:'rgba(188,140,255,0.07)'}],mkLayout('e(k) — Error',{title:'°C'}));
+  Plotly.react('pDE',[{x:tMin,y:de,name:'Δe(k)',mode:'lines',line:{color:'#c478f0',width:1.5},fill:'tozeroy',fillcolor:'rgba(196,120,240,0.07)'}],mkLayout('Δe(k) — Variación del error',{title:'°C/ciclo'}));
   Plotly.react('pU',[
-    {x:tMin,y:hist.u,name:'u(k)',mode:'lines',line:{color:'#2978c8',width:1.5}},
-    {x:tMin,y:hist.t.map(()=>pr.u1),name:'u_inf',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dot'}},
-    {x:tMin,y:hist.t.map(()=>pr.u2),name:'u_sup',mode:'lines',line:{color:'#e05050',width:1,dash:'dot'}}
-  ],mkLayout('u(k) — Señal de control PD',{title:'u.a.'}));
-
-  Plotly.react('pA',[
-    {x:tMin,y:hist.a,name:'a(k)',mode:'lines',line:{color:'#81bf5f',width:1.5},fill:'tozeroy',fillcolor:'rgba(129,191,95,0.15)'}
-  ],mkLayout('a(k) — Actuador (compresor)',{title:'',tickvals:[0,1],ticktext:['OFF','ON']}));
-
-  Plotly.react('pD',[
-    {x:tMin,y:hist.d,name:'d(t)',mode:'lines',line:{color:'#e05050',width:1.5},fill:'tozeroy',fillcolor:'rgba(224,80,80,0.15)'}
-  ],mkLayout('d(t) — Perturbación (puertas abiertas)',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}));
+    {x:tMin,y:hist.u,name:'u(k)',mode:'lines',line:{color:'#f0a040',width:1.5}},
+    {x:tMin,y:tMin.map(()=>pr.u1),name:'u_inf',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dot'}},
+    {x:tMin,y:tMin.map(()=>pr.u2),name:'u_sup',mode:'lines',line:{color:'#e05252',width:1,dash:'dot'}}
+  ],mkLayout('u(k) — Control PD',{title:'u.a.'}));
+  Plotly.react('pA',[{x:tMin,y:hist.a,name:'a(k)',mode:'lines',line:{color:'#3fb950',width:1.5},fill:'tozeroy',fillcolor:'rgba(63,185,80,0.15)'}],mkLayout('a(k) — Actuador',{title:'',tickvals:[0,1],ticktext:['OFF','ON']}));
+  Plotly.react('pF',[{x:tMin,y:hist.f,name:'f(k)',mode:'lines',line:{color:'#3fb950',width:1.5}}],mkLayout('f(k) — Sensor',{title:'°C'}));
+  Plotly.react('pD',[{x:tMin,y:hist.d,name:'d(t)',mode:'lines',line:{color:'#d4a017',width:1.5},fill:'tozeroy',fillcolor:'rgba(212,160,23,0.15)'}],mkLayout('d(t) — Perturbación',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}));
 }
-</script>
-<script>
-// ============================================================
-// PANEL DE CALCULO (siempre PD)
-// ============================================================
+
 function updateCalcPanel(){
-  const pr=params();
-  const dash='—';
-  let ek=dash, de=dash, uk=dash;
+  const pr=params(),dash='--';
+  let ek=dash,dev=dash,uk=dash;
   if(hist.e.length){
-    const ev=hist.e[hist.e.length-1];
-    const dev=hist.e.length>1?ev-hist.e[hist.e.length-2]:0;
-    const ukv=pr.kp*ev+pr.kd*dev;
-    ek=ev.toFixed(3); de=dev.toFixed(4); uk=ukv.toFixed(4);
+    const ev=hist.e[hist.e.length-1],dv=hist.e.length>1?ev-hist.e[hist.e.length-2]:0,uv=pr.kp*ev+pr.kd*dv;
+    ek=ev.toFixed(3);dev=dv.toFixed(4);uk=uv.toFixed(4);
   }
-  const tau=Math.round(pr.R*pr.C);
   const cp=document.getElementById('calcPanel');
-  if(cp){
-    cp.innerHTML=
-      '<div class="calc-row"><span class="calc-lbl">Referencia r</span><span class="calc-val">'+pr.ref.toFixed(1)+' °C</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">e(k) = r − f(k)</span><span class="calc-val">'+ek+'</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">Δe(k)</span><span class="calc-val">'+de+'</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">u(k) = Kp·e + Kd·Δe</span><span class="calc-val">'+uk+'</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">Kp / Kd</span><span class="calc-val">'+pr.kp.toFixed(2)+' / '+pr.kd.toFixed(0)+'</span></div>'+
-      '<hr style="border-color:var(--border);margin:4px 0">'+
-      '<div class="calc-row"><span class="calc-lbl">τ = R·C</span><span class="calc-val">'+tau+' s</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">R_term / C_term</span><span class="calc-val">'+pr.R.toFixed(3)+' / '+Math.round(pr.C).toLocaleString()+'</span></div>'+
-      '<div class="calc-row"><span class="calc-lbl">Q_frío / Q_puerta</span><span class="calc-val">'+pr.qfrio+' W / '+pr.qpuerta+' W</span></div>';
-  }
-  // ordenSol muestra u(k) como orden
-  const ov=document.getElementById('ordenSol');
-  if(ov)ov.textContent=uk!==dash?uk:'—';
+  if(cp)cp.innerHTML=
+    '<div class="calc-row"><span class="calc-lbl">r (referencia)</span><span class="calc-val">'+pr.ref.toFixed(1)+' °C</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">e(k) = r − f(k)</span><span class="calc-val">'+ek+'</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">Δe(k)</span><span class="calc-val">'+dev+'</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">u(k) = Kp·e + Kd·Δe</span><span class="calc-val">'+uk+'</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">Kp / Kd</span><span class="calc-val">'+pr.kp.toFixed(2)+' / '+pr.kd.toFixed(0)+'</span></div>'+
+    '<hr style="border-color:var(--border);margin:4px 0">'+
+    '<div class="calc-row"><span class="calc-lbl">τ = R·C</span><span class="calc-val">'+Math.round(pr.R*pr.C)+' s</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">Q_frío / Q_puerta</span><span class="calc-val">'+pr.qfrio+' W / '+pr.qpuerta+' W</span></div>';
+  const ov=document.getElementById('ordenSol');if(ov)ov.textContent=uk!==dash?uk:'--';
 }
-
-// ============================================================
-// PANEL STATUS + QoS
-// ============================================================
 function updateStatusPanel(){
-  const pr=params();
-  const dash='—';
+  const dash='--';
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
   if(!hist.y.length){
-    ['mY','mF','mE','mU'].forEach(id=>document.getElementById(id).textContent=dash);
-    document.getElementById('zonaTag').textContent=dash;
-    document.getElementById('compState').textContent='APAGADO';
-    document.getElementById('simTiempo').textContent='t = 0 min';
-    return;
+    ['mY','mF','mE','mU'].forEach(id=>set(id,dash));
+    set('zonaTag',dash);set('compState','APAGADO');set('simTiempo','t = 0 min');return;
   }
-  const yk=hist.y[hist.y.length-1];
-  const fk=hist.f[hist.f.length-1];
-  const ek=hist.e[hist.e.length-1];
-  const uk=hist.u[hist.u.length-1];
-  const tmin=Math.round(k*T_STEP/60);
-  const z=zonaCalc(ek);
-  document.getElementById('mY').textContent=yk.toFixed(2)+' °C';
-  document.getElementById('mF').textContent=fk!=null?fk.toFixed(2)+' °C':dash;
-  document.getElementById('mE').textContent=(ek>=0?'+':'')+ek.toFixed(2)+' °C';
-  document.getElementById('mU').textContent=uk.toFixed(3);
-  // Zona badge
-  const ztag=document.getElementById('zonaTag');
-  ztag.textContent=ZNAMES[z];
-  ztag.className='zbadge z'+z;
-  // Badges header
-  document.getElementById('badgeZona').textContent=ZNAMES[z];
-  document.getElementById('badgeZona').style.background=ZCOLORS[z]+'33';
-  document.getElementById('badgeZona').style.color=ZCOLORS[z];
-  // Compresor
-  const cst=document.getElementById('compState');
-  cst.textContent=compState?'ENCENDIDO':'APAGADO';
-  const cdot=document.getElementById('compDot');
-  cdot.className=compState?'dot on':'dot off';
-  document.getElementById('badgeComp').textContent=compState?'COMP. ON':'APAGADO';
-  document.getElementById('badgeComp').style.background=compState?'#81bf5f33':'';
-  document.getElementById('badgeComp').style.color=compState?'#81bf5f':'';
-  // Tiempo
-  document.getElementById('simTiempo').textContent='t = '+tmin+' min';
-  // Needle del threshold bar
-  const range=pr.u2-pr.u1;
-  if(range>0){
-    const pct=Math.min(100,Math.max(0,(uk-pr.u1)/range*100));
-    document.getElementById('tNeedle').style.left=pct+'%';
-  }
+  const yk=hist.y[hist.y.length-1],fk=hist.f[hist.f.length-1];
+  const ek=hist.e[hist.e.length-1],uk=hist.u[hist.u.length-1];
+  const tmin=Math.round(k*T_STEP/60),z=zonaCalc(ek);
+  set('mY',yk.toFixed(2)+' °C');set('mF',fk!=null?fk.toFixed(2)+' °C':dash);
+  set('mE',(ek>=0?'+':'')+ek.toFixed(2)+' °C');set('mU',uk.toFixed(3));
+  set('simTiempo','t = '+tmin+' min');
+  const zt=document.getElementById('zonaTag');
+  if(zt){zt.textContent=ZNAMES[z];zt.className='zbadge z'+z;}
+  const bz=document.getElementById('badgeZona');
+  if(bz){bz.textContent=ZNAMES[z];bz.style.background=ZCOLORS[z]+'33';bz.style.color=ZCOLORS[z];}
+  const cs=document.getElementById('compState');
+  if(cs)cs.textContent=compState?'ENCENDIDO':'APAGADO';
+  const cd=document.getElementById('compDot');if(cd)cd.className=compState?'dot on':'dot off';
+  const bc=document.getElementById('badgeComp');
+  if(bc){bc.textContent=compState?'COMP. ON':'APAGADO';bc.style.color=compState?'#81bf5f':'';}
+  const pr=params(),range=pr.u2-pr.u1;
+  if(range>0){const pct=Math.min(100,Math.max(0,(uk-pr.u1)/range*100));const nd=document.getElementById('tNeedle');if(nd)nd.style.left=pct+'%';}
 }
-
 function updateQoS(){
   if(!hist.e.length)return;
-  const n=hist.e.length;
-  const pr=params();
-  // Métricas de error
-  const eabs=hist.e.map(v=>Math.abs(v));
-  const emax=Math.max(...eabs);
-  const ema=eabs.reduce((s,v)=>s+v,0)/n;
-  // Muestras fuera de rango [-2, 4]
-  const fuera=hist.y.filter(v=>v<-2||v>4).length;
-  const pFuera=Math.round(fuera/n*100);
-  const pDentro=100-pFuera;
-  // Tiempo ON compresor
-  const onSamples=hist.a.filter(v=>v>0).length;
-  const pON=Math.round(onSamples/n*100);
-  // Muestras zona crítica (|e|>3)
+  const n=hist.e.length,eabs=hist.e.map(v=>Math.abs(v));
+  const emax=Math.max(...eabs),ema=eabs.reduce((s,v)=>s+v,0)/n;
+  const fuera=hist.y.filter(v=>v<-2||v>4).length,pFuera=Math.round(fuera/n*100);
+  const pON=Math.round(hist.a.filter(v=>v>0).length/n*100);
   const zcrit=hist.zona.filter(z=>z===3).length;
-  // Temp max/min
-  const ymax=Math.max(...hist.y);
-  const ymin=Math.min(...hist.y);
-  document.getElementById('qMax').textContent=ymax.toFixed(2)+' °C';
-  document.getElementById('qMin').textContent=ymin.toFixed(2)+' °C';
-  document.getElementById('qEMA').textContent=ema.toFixed(3)+' °C';
-  document.getElementById('qEMax').textContent=emax.toFixed(3)+' °C';
-  document.getElementById('qSwitch').textContent=switchCount;
-  document.getElementById('qON').textContent=pON+'%';
-  document.getElementById('qFalla').textContent=zcrit+' muestras';
-  document.getElementById('qRango').textContent=pDentro+'%';
-  document.getElementById('qFuera').textContent=fuera+' muestras ('+pFuera+'%)';
+  const ymax=Math.max(...hist.y),ymin=Math.min(...hist.y);
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
+  set('qMax',ymax.toFixed(2)+' °C');set('qMin',ymin.toFixed(2)+' °C');
+  set('qEMA',ema.toFixed(3)+' °C');set('qEMax',emax.toFixed(3)+' °C');
+  set('qSwitch',switchCount);set('qON',pON+'%');
+  set('qFalla',zcrit+' muestras');set('qRango',(100-pFuera)+'%');
+  set('qFuera',fuera+' muestras ('+pFuera+'%)');
 }
-
-// ============================================================
-// PASO DE SIMULACION
-// ============================================================
 function simStep(){
   if(simState!=='running')return;
   const pr=params();
   if(k>=N){endSim();return;}
-
-  // Sensor: redondeo a 0.01 °C
   const fk=Math.round(yPrev*100)/100;
-
-  // Error y control PD
-  const ek=pr.ref-fk;
-  const dek=ek-ePrev;
-  const uk=pr.kp*ek+pr.kd*(dek/T_STEP)*T_STEP; // u = Kp*e + Kd*Δe
-
-  // Actuador con histéresis y conteos mínimos
+  const ek=pr.ref-fk,dek=ek-ePrev,uk=pr.kp*ek+pr.kd*dek;
   let newComp=compState;
-  if(!compState){
-    if(uk<pr.u1 && offCount>=pr.minOff){
-      newComp=true;
-    }else{
-      offCount++;
-    }
-  }else{
-    if(uk>pr.u2 && onCount>=pr.minOn){
-      newComp=false;
-    }else{
-      onCount++;
-    }
-  }
+  if(!compState){if(uk<pr.u1&&offCount>=pr.minOff)newComp=true;else offCount++;}
+  else{if(uk>pr.u2&&onCount>=pr.minOn)newComp=false;else onCount++;}
   if(newComp!==compState){
-    switchCount++;
-    compState=newComp;
+    switchCount++;compState=newComp;
     if(compState){onCount=1;logEvent('on','Compresor ON',k);}
     else{offCount=1;logEvent('off','Compresor OFF',k);}
   }
-
-  // Puertas auto (si está activo el timer)
-  if(puertas && puertaAutoMin>0){
-    puertaTimer++;
-    if(puertaTimer>=pr.ddur){
-      cerrarPuertas();
-    }
-  }
-
-  // Modelo térmico ODE exacta
-  const aAct=compState?1:0;
-  const dAct=puertas?1:0;
+  if(puertas&&puertaAutoMin>0){puertaTimer++;if(puertaTimer>=puertaAutoMin)cerrarPuertas();}
+  const aAct=compState?1:0,dAct=puertas?1:0;
   const yk1=thermalStep(yPrev,T_STEP,pr.text_,pr.R,pr.C,pr.qfrio,pr.qpuerta,aAct,dAct);
-
-  // Zona
   const z=zonaCalc(ek);
-
-  // Guardar historia
-  hist.t.push(k*T_STEP);
-  hist.y.push(yk1);
-  hist.f.push(fk);
-  hist.e.push(ek);
-  hist.u.push(uk);
-  hist.a.push(aAct);
-  hist.d.push(dAct);
-  hist.zona.push(z);
-
-  // Avanzar estado
-  yPrev=yk1; ePrev=ek;
-  k++;
-
-  // Actualizar UI
-  updateStatusPanel();
-  updateCalcPanel();
-  updateQoS();
-
-  // Redraw gráficos cada 2 pasos para no saturar
-  if(k%2===0||k<=3)redrawCharts();
-
-  // Barra de progreso
+  hist.t.push(k*T_STEP);hist.y.push(yk1);hist.f.push(fk);hist.e.push(ek);
+  hist.u.push(uk);hist.a.push(aAct);hist.d.push(dAct);hist.zona.push(z);
+  yPrev=yk1;ePrev=ek;k++;
+  updateStatusPanel();updateCalcPanel();
+  if(k%2===0||k<=3){redrawCharts();updateQoS();}
   const pct=Math.min(100,Math.round(k/N*100));
-  document.getElementById('progFill').style.width=pct+'%';
-  document.getElementById('simDurLabel').textContent=pct+'%';
-}
-</script>
-<script>
-// ============================================================
-// CONTROL DE SIMULACION
-// ============================================================
-function resetSim(){
-  clearInterval(simTimer); simTimer=null;
-  simState='idle';
-  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[],kp:[],kd:[],ordSol:[],puertas:[]};
-  events=[]; k=0; N=0;
-  compState=false; onCount=0; offCount=0;
-  ePrev=0; yPrev=params().t0;
-  switchCount=0; inZonaCrit=false;
-  puertas=false; puertaTimer=0; puertaAutoMin=0;
-  document.getElementById('evlog').innerHTML='<div class="evrow"><span class="evm" style="color:var(--muted)">— Sin eventos —</span></div>';
-  document.getElementById('progFill').style.width='0%';
-  document.getElementById('simDurLabel').textContent='0%';
-  // reset estado puertas UI
-  document.getElementById('btnAbrirM').disabled=false;
-  document.getElementById('btnCerrarM').disabled=true;
-  document.getElementById('puertoState').textContent='Cerradas';
-  document.getElementById('puertoState').style.color='var(--muted)';
-  // reset charts
-  initCharts();
-  updateStatusPanel();
-  updateCalcPanel();
-  updateBtns();
+  const pf=document.getElementById('progFill');if(pf)pf.style.width=pct+'%';
+  const dl=document.getElementById('simDurLabel');if(dl)dl.textContent=pct+'%';
 }
 
 function updateBtns(){
-  const run=simState==='running';
-  const paused=simState==='paused';
-  const idle=simState==='idle';
-  document.getElementById('btnRun').disabled=run;
-  document.getElementById('btnPause').disabled=idle||paused;
-  document.getElementById('btnStep').disabled=run;
-  document.getElementById('btnStop').disabled=idle;
-  document.getElementById('btnReset').disabled=run;
-  document.getElementById('progFill').style.width=(run||paused)?document.getElementById('progFill').style.width:'0%';
+  const run=simState==='running',idle=simState==='idle',paused=simState==='paused';
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
+  set('btnRun',run);set('btnPause',idle||paused);set('btnStep',run);set('btnStop',idle);set('btnReset',run);
 }
-
+function cerrarPuertasUI(){
+  puertas=false;puertaAutoMin=0;
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
+  set('btnAbrirM',false);set('btnCerrarM',true);
+  const ps=document.getElementById('puertoState');if(ps){ps.textContent='Cerradas';ps.style.color='var(--muted)';}
+  const bp=document.getElementById('badgePuerta');if(bp){bp.textContent='Puertas cerradas';bp.style.color='';}
+}
+function resetSim(){
+  clearInterval(simTimer);simTimer=null;simState='idle';
+  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};
+  events=[];k=0;N=0;compState=false;onCount=0;offCount=0;ePrev=0;
+  yPrev=params().t0;switchCount=0;puertas=false;puertaTimer=0;puertaAutoMin=0;
+  const evlog=document.getElementById('evlog');
+  if(evlog)evlog.innerHTML='<div class="evrow"><span class="evm" style="color:var(--muted)">-- Sin eventos --</span></div>';
+  const pf=document.getElementById('progFill');if(pf)pf.style.width='0%';
+  const dl=document.getElementById('simDurLabel');if(dl)dl.textContent='--';
+  cerrarPuertasUI();initCharts();updateStatusPanel();updateCalcPanel();updateBtns();
+}
 function startSim(){
   const pr=params();
-  N=Math.round(pr.dur*60/T_STEP);
-  k=0;
-  yPrev=pr.t0;
-  ePrev=pr.ref-pr.t0;
-  compState=false;
-  onCount=0;
-  offCount=pr.minOff; // FIX: inicializar en minOff para que el compresor pueda arrancar inmediatamente
-  switchCount=0;
-  puertas=false; puertaTimer=0;
-  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[],kp:[],kd:[],ordSol:[],puertas:[]};
-  events=[];
-  document.getElementById('evlog').innerHTML='';
-  document.getElementById('progFill').style.width='0%';
-  logEvent('info','Simulación iniciada · T₀='+pr.t0.toFixed(0)+'°C · Ref='+pr.ref.toFixed(0)+'°C · Qfrío='+pr.qfrio+'W',0);
-  simState='running';
-  updateBtns();
-  initCharts();
+  N=Math.round(pr.dur*60/T_STEP);k=0;yPrev=pr.t0;
+  // Inicializar error previo como 0 (estado estacionario en t0)
+  ePrev=0;
+  // Pre-arranque: calcular si compresor debe estar ON desde el inicio
+  // Si T0 > Tref => e<0, si T0 <= Tref pero Text>Tref la cámara se va a calentar
+  // Encender si T0 >= Tref (cámara necesita enfriamiento desde el inicio)
+  const e0=pr.ref-pr.t0;
+  const u0=pr.kp*e0; // Δe=0 en arranque
+  compState=(pr.t0>=pr.ref)||(u0<pr.u1);
+  if(compState){onCount=1;offCount=0;}else{onCount=0;offCount=pr.minOff;}
+  compState=false;onCount=0;offCount=pr.minOff;switchCount=0;puertas=false;puertaTimer=0;
+  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};events=[];
+  const evlog=document.getElementById('evlog');if(evlog)evlog.innerHTML='';
+  const pf=document.getElementById('progFill');if(pf)pf.style.width='0%';
+  logEvent('info','Inicio T0='+pr.t0.toFixed(0)+'C r='+pr.ref.toFixed(0)+'C Qfrio='+pr.qfrio+'W',0);
+  simState='running';updateBtns();initCharts();
   simTimer=setInterval(simStep,REAL_MS);
 }
-
 function pauseSim(){
   if(simState!=='running')return;
-  clearInterval(simTimer); simTimer=null;
-  simState='paused';
-  logEvent('info','Pausa',k);
-  updateBtns();
+  clearInterval(simTimer);simTimer=null;simState='paused';
+  logEvent('info','Pausa',k);updateBtns();
 }
-
-function resumeSim(){
-  if(simState!=='paused')return;
-  simState='running';
-  logEvent('info','Reanudada',k);
-  updateBtns();
-  simTimer=setInterval(simStep,REAL_MS);
-}
-
 function stepSim(){
-  if(simState!=='idle'&&simState!=='paused')return;
-  if(simState==='idle')startSim();
-  simState='paused';
-  clearInterval(simTimer); simTimer=null;
-  simStep();
+  if(simState==='idle'){startSim();simState='paused';clearInterval(simTimer);simTimer=null;}
+  else if(simState==='paused'){simStep();}
   updateBtns();
 }
-
 function stopSim(){
-  clearInterval(simTimer); simTimer=null;
-  simState='idle';
-  logEvent('info','Simulación detenida en t='+Math.round(k*T_STEP/60)+' min',k);
-  redrawCharts();
-  updateBtns();
+  clearInterval(simTimer);simTimer=null;simState='idle';
+  logEvent('info','Detenida en t='+Math.round(k*T_STEP/60)+' min',k);
+  redrawCharts();updateBtns();
 }
-
 function endSim(){
-  clearInterval(simTimer); simTimer=null;
-  simState='idle';
-  redrawCharts();
-  updateQoS();
-  logEvent('info','Simulación completada · '+Math.round(N*T_STEP/60)+' min',k);
-  document.getElementById('progFill').style.width='100%';
-  document.getElementById('simDurLabel').textContent='100%';
+  clearInterval(simTimer);simTimer=null;simState='idle';
+  redrawCharts();updateQoS();
+  logEvent('info','Completada '+Math.round(N*T_STEP/60)+' min',k);
+  const pf=document.getElementById('progFill');if(pf)pf.style.width='100%';
+  const dl=document.getElementById('simDurLabel');if(dl)dl.textContent='100%';
   updateBtns();
 }
-
-// ============================================================
-// PUERTAS
-// ============================================================
 function abrirPuertasManual(){
-  puertas=true;
-  puertaTimer=0;
-  puertaAutoMin=0;
-  document.getElementById('btnAbrirM').disabled=true;
-  document.getElementById('btnCerrarM').disabled=false;
-  document.getElementById('puertoState').textContent='Abiertas';
-  document.getElementById('puertoState').style.color='#e05050';
-  document.getElementById('badgePuerta').textContent='Puertas abiertas';
-  document.getElementById('badgePuerta').style.color='#e05050';
+  puertas=true;puertaTimer=0;puertaAutoMin=0;
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
+  set('btnAbrirM',true);set('btnCerrarM',false);
+  const ps=document.getElementById('puertoState');if(ps){ps.textContent='Abiertas';ps.style.color='#e05050';}
+  const bp=document.getElementById('badgePuerta');if(bp){bp.textContent='Puertas abiertas';bp.style.color='#e05050';}
   if(simState!=='idle')logEvent('pert','Puertas abiertas (manual)',k);
 }
-
-function cerrarPuertas(){
-  puertas=false;
-  puertaAutoMin=0;
-  document.getElementById('btnAbrirM').disabled=false;
-  document.getElementById('btnCerrarM').disabled=true;
-  document.getElementById('puertoState').textContent='Cerradas';
-  document.getElementById('puertoState').style.color='var(--muted)';
-  document.getElementById('badgePuerta').textContent='Puertas cerradas';
-  document.getElementById('badgePuerta').style.color='';
-  if(simState!=='idle')logEvent('pert','Puertas cerradas',k);
-}
-
+function cerrarPuertas(){cerrarPuertasUI();if(simState!=='idle')logEvent('pert','Puertas cerradas',k);}
 function abrirPuertasAuto(){
-  const dur=Math.round(p('ddur'));
-  puertaAutoMin=dur;
-  puertaTimer=0;
-  puertas=true;
-  document.getElementById('btnAbrirM').disabled=true;
-  document.getElementById('btnCerrarM').disabled=false;
-  document.getElementById('puertoState').textContent='Abiertas (auto '+dur+' min)';
-  document.getElementById('puertoState').style.color='#f0a830';
-  if(simState!=='idle')logEvent('pert','Puertas abiertas (auto '+dur+' min)',k);
+  const dur=Math.round(p('ddur'));puertaAutoMin=dur;puertaTimer=0;puertas=true;
+  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.disabled=val;};
+  set('btnAbrirM',true);set('btnCerrarM',false);
+  const ps=document.getElementById('puertoState');if(ps){ps.textContent='Abiertas (auto '+dur+' min)';ps.style.color='#f0a830';}
+  if(simState!=='idle')logEvent('pert','Puertas abiertas auto '+dur+' min',k);
 }
-
-// ============================================================
-// EXPORTAR EXCEL
-// ============================================================
 function buildExcel(){
-  const pr=params();
-  const wb=XLSX.utils.book_new();
-
-  // Hoja 1: Serie temporal
-  const hdr=['t (s)','t (min)','y(t) °C','f(k) °C','e(k) °C','u(k)','a(k)','d(k)','Zona'];
-  const rows=[hdr];
-  for(let i=0;i<hist.t.length;i++){
-    rows.push([
-      hist.t[i],(hist.t[i]/60).toFixed(2),
-      hist.y[i]?.toFixed(3),hist.f[i]?.toFixed(3),
-      hist.e[i]?.toFixed(3),hist.u[i]?.toFixed(4),
-      hist.a[i],hist.d[i],ZNAMES[hist.zona[i]]
-    ]);
-  }
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Señales');
-
-  // Hoja 2: Eventos
-  const eh=[['t (min)','Tipo','Descripción']];
+  const pr=params(),wb=XLSX.utils.book_new();
+  const hdr=['t(s)','t(min)','y(C)','f(C)','e(C)','u','a','d','Zona'],rows=[hdr];
+  for(let i=0;i<hist.t.length;i++)rows.push([hist.t[i],+(hist.t[i]/60).toFixed(2),
+    +hist.y[i]?.toFixed(3),+hist.f[i]?.toFixed(3),+hist.e[i]?.toFixed(3),+hist.u[i]?.toFixed(4),
+    hist.a[i],hist.d[i],ZNAMES[hist.zona[i]]]);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Senales');
+  const eh=[['t(min)','Tipo','Descripcion']];
   events.forEach(e=>eh.push([e.t,e.tipo,e.msg]));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(eh),'Eventos');
-
-  // Hoja 3: Parámetros
-  const ph=[['Parámetro','Valor']];
-  ph.push(['Referencia (°C)',pr.ref],['T₀ (°C)',pr.t0],['Duración (min)',pr.dur],
-    ['T_ext (°C)',pr.text_],['R_term (°C/W)',pr.R],['C_term (J/°C)',pr.C],
-    ['τ (s)',Math.round(pr.R*pr.C)],['Q_frío (W)',pr.qfrio],['Q_puerta (W)',pr.qpuerta],
-    ['Kp',pr.kp],['Kd',pr.kd],['u_inf',pr.u1],['u_sup',pr.u2],
-    ['Min ON (ciclos)',pr.minOn],['Min OFF (ciclos)',pr.minOff]);
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ph),'Parámetros');
-
-  // Hoja 4: QoS
-  const qh=[['Métrica','Valor']];
-  const ise=hist.e.reduce((s,v)=>s+v*v,0)*T_STEP;
-  const iae=hist.e.reduce((s,v)=>s+Math.abs(v),0)*T_STEP;
-  const tcrit=hist.zona.filter(z=>z===3).length*T_STEP;
-  const emax=Math.max(...hist.e.map(v=>Math.abs(v)));
-  const pct=hist.a.length?Math.round(hist.a.filter(v=>v>0).length/hist.a.length*100):0;
-  qh.push(['ISE',ise.toFixed(1)],['IAE',iae.toFixed(1)],
-    ['Tiempo en zona crítica (min)',(tcrit/60).toFixed(1)],
-    ['Conmutaciones',switchCount],['Compresor ON (%)',pct+'%'],
-    ['Error máx. abs. (°C)',emax.toFixed(2)]);
+  const ph=[['Parametro','Valor'],['r (C)',pr.ref],['T0 (C)',pr.t0],['dur (min)',pr.dur],
+    ['Text (C)',pr.text_],['R',pr.R],['C',pr.C],['tau (s)',Math.round(pr.R*pr.C)],
+    ['Qfrio (W)',pr.qfrio],['Qpuerta (W)',pr.qpuerta],['Kp',pr.kp],['Kd',pr.kd],
+    ['u_inf',pr.u1],['u_sup',pr.u2],['minOn',pr.minOn],['minOff',pr.minOff]];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ph),'Parametros');
+  const ise=hist.e.reduce((s,v)=>s+v*v,0)*T_STEP,iae=hist.e.reduce((s,v)=>s+Math.abs(v),0)*T_STEP;
+  const emax=hist.e.length?Math.max(...hist.e.map(v=>Math.abs(v))):0;
+  const pON=hist.a.length?Math.round(hist.a.filter(v=>v>0).length/hist.a.length*100):0;
+  const qh=[['Metrica','Valor'],['ISE',+ise.toFixed(1)],['IAE',+iae.toFixed(1)],
+    ['Error max (C)',+emax.toFixed(2)],['Conmutaciones',switchCount],['Compresor ON%',pON+'%']];
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(qh),'QoS');
-
   XLSX.writeFile(wb,'agrolink_sim_'+Date.now()+'.xlsx');
 }
+function exportExcel(){if(!hist.t.length){alert('Ejecuta la simulacion primero.');return;}buildExcel();}
 
-function exportExcel(){
-  if(!hist.t.length){alert('Ejecute la simulación primero.');return;}
-  buildExcel();
-}
-
-// ============================================================
-// EVENT LISTENERS
-// ============================================================
 document.addEventListener('DOMContentLoaded',()=>{
+  bindSlider('kp','vKp',v=>parseFloat(v).toFixed(2));
+  bindSlider('kd','vKd',v=>parseFloat(v).toFixed(0));
+  bindSlider('ref','vRef',v=>parseFloat(v).toFixed(1));
+  bindSlider('t0','vT0',v=>parseFloat(v).toFixed(0));
+  bindSlider('dur','vDur',v=>v+' min');
+  bindSlider('text_','vText',v=>v+' C');
+  bindSlider('rterm','vR',v=>parseFloat(v).toFixed(3));
+  bindSlider('cterm','vC',v=>parseInt(v).toLocaleString());
+  bindSlider('qfrio','vQf',v=>v+' W');
+  bindSlider('qpuerta','vQp',v=>v+' W');
+  bindSlider('u1','vU1',v=>parseFloat(v).toFixed(2));
+  bindSlider('u2','vU2',v=>parseFloat(v).toFixed(2));
+  bindSlider('ddur','vDdur',v=>{const dl=document.getElementById('ddurLabel');if(dl)dl.textContent=v;return v;});
+  document.getElementById('rterm').addEventListener('input',updTau);
+  document.getElementById('cterm').addEventListener('input',updTau);
+  updTau();
   document.getElementById('btnRun').addEventListener('click',startSim);
   document.getElementById('btnPause').addEventListener('click',pauseSim);
   document.getElementById('btnStep').addEventListener('click',stepSim);
@@ -807,8 +575,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('btnReset').addEventListener('click',resetSim);
   document.getElementById('btnAbrirM').addEventListener('click',abrirPuertasManual);
   document.getElementById('btnCerrarM').addEventListener('click',cerrarPuertas);
-  const ba=document.getElementById('btnAbrirA');
-  if(ba)ba.addEventListener('click',abrirPuertasAuto);
+  const ba=document.getElementById('btnAbrirA');if(ba)ba.addEventListener('click',abrirPuertasAuto);
   document.getElementById('btnExport').addEventListener('click',exportExcel);
   resetSim();
 });
