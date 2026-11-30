@@ -2,7 +2,9 @@
 
 Simulador web interactivo del sistema de control de temperatura para cámara frigorífica de camión de transporte refrigerado.  
 Desarrollado como parte del Trabajo Práctico Integrador de **Teoría de Control · UTN FRBA**.
-https://docs.google.com/document/d/16MbuTcbAVecGPkxl5EHJjnWhF4H_R21C_0WgKtsimVE/edit?usp=sharing
+
+> 🔗 **[Trabajo Practico Integrador](https://docs.google.com/document/d/16MbuTcbAVecGPkxl5EHJjnWhF4H_R21C_0WgKtsimVE/edit?usp=sharing)**
+
 ---
 
 ## ¿Cómo acceder?
