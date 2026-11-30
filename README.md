@@ -69,7 +69,7 @@ Sistema de control de lazo cerrado con **controlador PD con zonas de umbral** ap
 
 ## Parámetros del modelo
 
-- **Setpoint:** r = 1 °C  
+- **Valor de Referencia:** r = 1 °C  
 - **Rango admisible:** −2 a 4 °C  
 - **Período de muestreo:** T = 60 s  
 - **Tiempo mínimo ON del compresor:** 1 ciclo (1 min)  
