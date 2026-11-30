@@ -12,7 +12,7 @@ Desarrollado como parte del Trabajo Práctico Integrador de **Teoría de Control
 El simulador es una **página web autocontenida**, no requiere instalar ningún programa ni lenguaje de programación.  
 Basta con abrir el link en cualquier navegador moderno (Chrome, Firefox, Edge, Safari):
 
-> 🔗 **[PEGAR LINK AQUÍ]**
+> 🔗 **[Pagina de Simulación](https://milenagarro.github.io/Simulacion-AgroLink-TdC/simulador.html)**
 
 No se necesita conexión a internet una vez cargada la página (todos los recursos están embebidos).
 
