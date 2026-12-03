@@ -203,14 +203,62 @@
     </tbody>
   </table>
 
-  <p class="section-title">Parámetros del modelo</p>
+  <p class="section-title">Descripción del sistema</p>
+  <p style="font-size:13px;color:#9ab3cc;line-height:1.6;margin-bottom:12px;">
+    La cámara frigorífica simulada tiene un volumen de <strong>30 m³</strong> y transporta <strong>20 medias reses previamente refrigeradas</strong>, con un peso total de <strong>2.160 kg</strong>.
+    La unidad de frío es una <strong>Carrier Transicold Supra 550</strong>, cuya ficha técnica indica una potencia frigorífica de 5.390 W.
+    La capacidad térmica efectiva (600.000 J/°C) y la potencia térmica de apertura de puertas (300 W) son <em>estimaciones adoptadas para la simulación</em>.
+  </p>
+
+  <p class="section-title">Parámetros constantes del sistema</p>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Símbolo</th><th>Valor</th><th>Unidad</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td>Temperatura de referencia</td><td><code>r</code></td><td>1</td><td>°C</td><td>Setpoint fijo. La cámara debe mantenerse en este valor durante todo el viaje.</td></tr>
+      <tr><td>Resistencia térmica</td><td><code>R</code></td><td>0,04</td><td>°C/W</td><td>Aislación de la cámara frigorífica. Determina la velocidad de intercambio de calor con el exterior.</td></tr>
+      <tr><td>Capacidad térmica efectiva</td><td><code>C</code></td><td>600.000</td><td>J/°C</td><td>Masa térmica equivalente del contenido (carga + aire + estructura). Estimación para 2.160 kg de carne refrigerada.</td></tr>
+      <tr><td>Constante de tiempo</td><td><code>τ = R·C</code></td><td>24.000</td><td>s (6,67 h)</td><td>Tiempo característico de la dinámica térmica. Calculado automáticamente como R × C.</td></tr>
+      <tr><td>Potencia frigorífica</td><td><code>Q<sub>frío</sub></code></td><td>5.390</td><td>W</td><td>Potencia de la unidad Carrier Transicold Supra 550 según ficha técnica. Actúa cuando el compresor está encendido.</td></tr>
+      <tr><td>Coeficiente de apertura de puertas</td><td><code>K<sub>puerta</sub></code></td><td>15</td><td>W/°C</td><td>
+        Calor que ingresa por diferencia de temperatura entre el exterior y el interior de la cámara al abrir las puertas:<br>
+        <code>Q<sub>puerta</sub>(t) = K<sub>puerta</sub> × (T<sub>ext</sub> − T<sub>int</sub>) × d(t)</code><br>
+        donde <em>d(t) = 1</em> con puertas abiertas y <em>d(t) = 0</em> con puertas cerradas.
+        <strong>Estimación que requiere validación experimental.</strong>
+      </td></tr>
+      <tr><td>Umbral inferior de relé</td><td><code>u<sub>inf</sub></code></td><td>−0,5</td><td>—</td><td>
+        Si u(k) &lt; −0,5 se solicita <strong>encender</strong> el compresor (siempre que se cumpla el tiempo mínimo de apagado).
+      </td></tr>
+      <tr><td>Umbral superior de relé</td><td><code>u<sub>sup</sub></code></td><td>+0,5</td><td>—</td><td>
+        Si u(k) &gt; +0,5 se solicita <strong>apagar</strong> el compresor (siempre que se cumpla el tiempo mínimo de encendido).
+        Entre −0,5 y +0,5 (inclusive) el estado del compresor se mantiene sin cambios.
+      </td></tr>
+      <tr><td>Período de muestreo</td><td><code>T</code></td><td>60</td><td>s</td><td>Intervalo entre cálculos del controlador. La simulación corre a 60× velocidad real (1 s real = 1 min simulado).</td></tr>
+      <tr><td>ON mínimo compresor</td><td><code>n<sub>on,min</sub></code></td><td>1</td><td>ciclos</td><td>El compresor debe estar encendido al menos 1 período (60 s) antes de poder apagarse.</td></tr>
+      <tr><td>OFF mínimo compresor</td><td><code>n<sub>off,min</sub></code></td><td>10</td><td>ciclos</td><td>El compresor debe estar apagado al menos 10 períodos (10 min) antes de poder encenderse nuevamente.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="section-title">Parámetros configurables del simulador</p>
+  <table>
+    <thead><tr><th>Parámetro</th><th>Símbolo</th><th>Valor inicial</th><th>Unidad</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td>Ganancia proporcional</td><td><code>Kp</code></td><td>1</td><td>—</td><td>Pondera el error actual e(k) = r − y(k). Aumentar Kp acelera la respuesta pero puede generar sobreimpulso.</td></tr>
+      <tr><td>Ganancia derivativa</td><td><code>Kd</code></td><td>2</td><td>—</td><td>Pondera la variación del error Δe(k). Mejora el amortiguamiento y reduce el sobreimpulso.</td></tr>
+      <tr><td>Temperatura inicial cámara</td><td><code>T(0)</code></td><td>3</td><td>°C</td><td>Condición inicial de la cámara al comenzar el viaje.</td></tr>
+      <tr><td>Temperatura exterior</td><td><code>T<sub>ext</sub></code></td><td>20</td><td>°C</td><td>Temperatura ambiente fuera de la cámara. En verano en Argentina puede llegar a 35–40 °C. Afecta directamente la potencia de perturbación al abrir puertas.</td></tr>
+      <tr><td>Duración de la simulación</td><td>—</td><td>60</td><td>min</td><td>Tiempo total simulado. La exportación a Excel incluye todas las señales del período seleccionado.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="section-title">Parámetros del modelo (resumen)</p>
   <div class="params">
-    <div class="param"><div class="param-label">Setpoint</div><div class="param-val">r = 1 °C</div></div>
+    <div class="param"><div class="param-label">Setpoint r</div><div class="param-val">1 °C (fijo)</div></div>
     <div class="param"><div class="param-label">Rango admisible</div><div class="param-val">−2 a 4 °C</div></div>
     <div class="param"><div class="param-label">Período de muestreo</div><div class="param-val">T = 60 s</div></div>
+    <div class="param"><div class="param-label">K<sub>puerta</sub></div><div class="param-val">15 W/°C (estimado)</div></div>
     <div class="param"><div class="param-label">ON mínimo compresor</div><div class="param-val">1 ciclo (1 min)</div></div>
     <div class="param"><div class="param-label">OFF mínimo compresor</div><div class="param-val">10 ciclos (10 min)</div></div>
-    <div class="param"><div class="param-label">Perturbación</div><div class="param-val">Apertura de puertas</div></div>
+    <div class="param"><div class="param-label">Falla por puertas</div><div class="param-val">&gt; 5 min → detiene simulación</div></div>
   </div>
 
 </div>

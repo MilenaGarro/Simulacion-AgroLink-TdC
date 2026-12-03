@@ -65,6 +65,9 @@ aside{background:rgba(2,26,53,0.6);border-right:1px solid var(--border);overflow
 /* metricas */
 .metric{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border2);font-size:11px;color:var(--muted);}
 .metric:last-child{border-bottom:none;}
+.const-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(100,180,255,0.08);}
+.const-lbl{font-size:11px;color:#a8c4e0;flex:1;}
+.const-val{font-size:11px;font-weight:700;color:#e8f8ff;text-align:right;font-variant-numeric:tabular-nums;}
 .metric strong{color:var(--text);font-variant-numeric:tabular-nums;font-size:12px;}
 .metric strong.ok{color:var(--green);}
 .metric strong.warn{color:var(--yellow);}
@@ -115,9 +118,15 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
 /* Eliminar estilos viejos de grilla que ya no se usan */
 
 /* Modal fin de simulación */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,15,35,0.80);z-index:9999;align-items:center;justify-content:center;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,15,35,0.80);z-index:9999;align-items:center;justify-content:center;transition:background .3s;}
 .modal-overlay.active{display:flex;}
+.modal-overlay.falla{background:rgba(120,10,10,0.70);}
 .modal-box{background:linear-gradient(160deg,#013a7a 0%,#015aa6 100%);border:1px solid rgba(100,180,255,0.35);border-radius:14px;padding:28px 28px 24px;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.5);text-align:center;animation:modalIn .22s ease;}
+.modal-box.falla{background:linear-gradient(160deg,#4a0a0a 0%,#8b1a1a 100%);border:1px solid rgba(255,80,80,0.5);}
+.modal-box.falla .modal-title{color:#ff8080;}
+.modal-box.falla .modal-sub{color:#ffb3b3;}
+.modal-box.falla .modal-stats .ms-label{color:#ffb3b3;}
+.modal-box.falla .modal-stats .ms-value{color:#ffdede;}
 @keyframes modalIn{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
 .modal-icon{font-size:38px;margin-bottom:10px;}
 .modal-title{font-size:18px;font-weight:700;color:#e8f8ff;margin-bottom:6px;}
@@ -162,18 +171,18 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x2699; Configuraci&oacute;n<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:220px;">Controlador PD: u(k) = Kp&middot;e(k) + Kd&middot;&Delta;e(k)<br>u(k) &lt; u_inf &rarr; compresor ON<br>u(k) &gt; u_sup &rarr; compresor OFF<br><em>u_inf y u_sup en Par&aacute;metros avanzados</em></span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x2699; Configuraci&oacute;n<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:230px;">Controlador PD: u(k) = Kp&middot;e(k) + Kd&middot;&Delta;e(k)<br>u(k) &lt; u_inf (&minus;0,5) &rarr; compresor ON<br>u(k) &gt; u_sup (+0,5) &rarr; compresor OFF</span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="ctrl-row"><label>Kp &mdash; ganancia proporcional <span id="vKp">1.00</span></label><input type="range" id="kp" min="0.1" max="10" step="0.1" value="1"></div>
-      <div class="ctrl-row"><label>Kd &mdash; ganancia derivativa <span id="vKd">30</span></label><input type="range" id="kd" min="0" max="300" step="5" value="30"></div>
+      <div class="ctrl-row"><label>Kd &mdash; ganancia derivativa <span id="vKd">2</span></label><input type="range" id="kd" min="0" max="300" step="1" value="2"></div>
 
-      <div class="ctrl-row"><label>T&deg; referencia (&deg;C) <span id="vRef">1.0</span></label><input type="range" id="ref" min="-5" max="10" step="0.5" value="1"></div>
       <div class="ctrl-row"><label>T&deg; inicial c&aacute;mara (&deg;C) <span id="vT0">3</span></label><input type="range" id="t0" min="-10" max="30" step="1" value="3"></div>
       <div class="ctrl-row"><label>Duraci&oacute;n simulaci&oacute;n (min) <span id="vDur">60</span></label><input type="range" id="dur" min="30" max="480" step="30" value="60"></div>
+      <div class="ctrl-row"><label><span class="info-wrap">T exterior (&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Temperatura ambiente fuera del cami&oacute;n (perturbaci&oacute;n externa). En verano en Argentina puede ser 35–40°C.</span></span><span id="vText">20</span></label><input type="range" id="text_" min="-10" max="45" step="1" value="20"></div>
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">La apertura de puertas introduce calor exterior a la c&aacute;mara (Qpuerta), perturbando el sistema t&eacute;rmico. El aporte exacto se configura en par&aacute;metros avanzados.</span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">Al abrir las puertas ingresa calor variable: Q = 15 W/°C × (T_ext − T_int). Si la puerta permanece abierta más de 5 minutos, la simulación se detiene por falla.</span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="metric">Estado <strong id="puertoState">Cerradas</strong></div>
       <div class="metric">Tiempo abierta <strong id="puertaTimer">&mdash;</strong></div>
@@ -181,20 +190,7 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
 
     </div>
   </div>
-  <div class="card">
-    <div class="card-title collapsed" onclick="toggleCard(this)"><span class="info-wrap">&#x1F52C; Par&aacute;metros avanzados<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:240px;">Modelo t&eacute;rmico (ODE exacta):<br>T(t+dt) = T_eq + (T(t)&minus;T_eq)&middot;e<sup>&minus;dt/&tau;</sup><br>T_eq = Text + (Qpuerta&middot;d &minus; Qfr&iacute;o&middot;a)&middot;R<br>&tau; = R&middot;C</span></span> <span class="toggle">&#x25be;</span></div>
-    <div class="card-body hidden">
-      <div class="ctrl-row"><label><span class="info-wrap">T exterior (&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Temperatura ambiente fuera del cami&oacute;n. En verano en Argentina puede ser 35&ndash;40&deg;C.</span></span><span id="vText">20</span></label><input type="range" id="text_" min="-10" max="45" step="1" value="20"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">R t&eacute;rmica (&deg;C/W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Aislaci&oacute;n de la c&aacute;mara. Mayor R = mejor aislaci&oacute;n. Para un cami&oacute;n frigor&iacute;fico t&iacute;pico: 0.01&ndash;0.03 &deg;C/W.</span></span><span id="vR">0.015</span></label><input type="range" id="rterm" min="0.005" max="0.05" step="0.001" value="0.015"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">C t&eacute;rmica (J/&deg;C)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Masa t&eacute;rmica equivalente del contenido (carga + aire + paredes). Mayor C = cambios m&aacute;s lentos. Rango t&iacute;pico: 10.000&ndash;50.000 J/&deg;C.</span></span><span id="vC">20000</span></label><input type="range" id="cterm" min="5000" max="80000" step="1000" value="20000"></div>
-      <div class="metric">&tau; = R&middot;C &nbsp;<strong id="vTau">300 s</strong></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Qfr&iacute;o (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Potencia frigor&iacute;fica del compresor cuando est&aacute; encendido. Una unidad Carrier Supra 850 entrega ~2.500 W a 0&deg;C. Valor 500 W es conservador para ilustrar la din&aacute;mica; aumeNtalo para ver c&oacute;mo el controlador estabiliza m&aacute;s r&aacute;pido.</span></span><span id="vQf">500</span></label><input type="range" id="qfrio" min="100" max="5000" step="100" value="500"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Qpuerta (W)<span class="i-btn" tabindex="0">i</span><span class="i-tip">Calor que ingresa al abrir las puertas (conducci&oacute;n + convecci&oacute;n + infiltraci&oacute;n de aire caliente). Estimado: 200&ndash;600 W seg&uacute;n duraci&oacute;n y diferencia de temperatura.</span></span><span id="vQp">300</span></label><input type="range" id="qpuerta" min="50" max="1000" step="50" value="300">
-      <div class="ctrl-row"><label><span class="info-wrap">Umbral inferior u_inf<span class="i-btn" tabindex="0">i</span><span class="i-tip">Umbral de control por debajo del cual el compresor enciende: u(k) &lt; u_inf &rarr; ON. Valor negativo: el controlador debe detectar que la temperatura sube.</span></span><span id="vU1">-0.50</span></label><input type="range" id="u1" min="-5" max="0" step="0.1" value="-0.5"></div>
-      <div class="ctrl-row"><label><span class="info-wrap">Umbral superior u_sup<span class="i-btn" tabindex="0">i</span><span class="i-tip">Umbral de control por encima del cual el compresor apaga: u(k) &gt; u_sup &rarr; OFF. Junto con u_inf define la banda de histeresis del relé.</span></span><span id="vU2">0.50</span></label><input type="range" id="u2" min="0" max="5" step="0.1" value="0.5"></div>
-</div>
-    </div>
-  </div>
+
   <div class="card">
     <div class="card-title" onclick="toggleCard(this)">&#x1F9EE; C&aacute;lculo del controlador <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
@@ -286,12 +282,22 @@ function toggleZoomY(){
   else{Plotly.relayout('pY',{'yaxis.range':[pr.ref-5,pr.ref+5]});btn.textContent='Zoom auto';btn.dataset.zoomed='1';}
 }
 function p(id){return parseFloat(document.getElementById(id).value);}
+// Parámetros constantes del sistema (Carrier Supra 550, cámara 30m³, 2160kg carga)
+const SYS_R=0.04,SYS_C=600000,SYS_TAU=SYS_R*SYS_C; // 24000 s
+const SYS_QFRIO=5390;
+const SYS_KPUERTA=15; // W/°C — Q_puerta = K_puerta × (T_ext − T_int) × d(t)
+const SYS_UINF=-0.5,SYS_USUP=0.5;
+const SYS_REF=1; // Temperatura de referencia fija (°C)
+const MAX_PUERTA_STEPS=5; // 5 pasos x 60s = 5 minutos máximo puerta abierta
+
 function params(){
-  const R=p('rterm'),C=p('cterm');
-  return{kp:p('kp'),kd:p('kd'),ref:p('ref'),t0:p('t0'),dur:p('dur'),
-    text_:p('text_'),R,C,tau:R*C,qfrio:p('qfrio'),qpuerta:p('qpuerta'),
-    u1:p('u1'),u2:p('u2'),minOn:1,minOff:10,
-    };
+  return{kp:p('kp'),kd:p('kd'),ref:SYS_REF,t0:p('t0'),dur:p('dur'),
+    text_:p('text_'),
+    R:SYS_R,C:SYS_C,tau:SYS_TAU,
+    qfrio:SYS_QFRIO,
+    u1:SYS_UINF,u2:SYS_USUP,
+    minOn:1,minOff:10,
+  };
 }
 function bindSlider(id,labelId,fmt){
   const el=document.getElementById(id),lbl=document.getElementById(labelId);
@@ -299,9 +305,11 @@ function bindSlider(id,labelId,fmt){
   const upd=()=>{lbl.textContent=fmt?fmt(el.value):el.value;};
   el.addEventListener('input',upd);upd();
 }
-function updTau(){const el=document.getElementById('vTau');if(el)el.textContent=Math.round(p('rterm')*p('cterm'))+' s';}
-function thermalStep(yp,dt,text_,R,C,qfrio,qpuerta,aAct,dAct){
-  const tau=R*C,T_eq=text_+(qpuerta*dAct-qfrio*aAct)*R;
+function updTau(){/* tau fijo: SYS_TAU=24000s */}
+function thermalStep(yp,dt,text_,R,C,qfrio,aAct,dAct){
+  // Q_puerta variable: K_puerta × (T_ext − T_int) × d(t)
+  const qpuerta = SYS_KPUERTA*(text_-yp)*dAct;
+  const tau=R*C,T_eq=text_+(qpuerta-qfrio*aAct)*R;
   return T_eq+(yp-T_eq)*Math.exp(-dt/tau);
 }
 function zonaCalc(e){const ae=Math.abs(e);if(ae<=1)return 0;if(ae<=2)return 1;if(ae<=3)return 2;return 3;}
@@ -387,7 +395,8 @@ function updateCalcPanel(){
     '<div class="calc-row"><span class="calc-lbl">Kp / Kd</span><span class="calc-val">'+pr.kp.toFixed(2)+' / '+pr.kd.toFixed(0)+'</span></div>'+
     '<hr style="border-color:var(--border);margin:4px 0">'+
     '<div class="calc-row"><span class="calc-lbl">τ = R·C</span><span class="calc-val">'+Math.round(pr.R*pr.C)+' s</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">Q_frío / Q_puerta</span><span class="calc-val">'+pr.qfrio+' W / '+pr.qpuerta+' W</span></div>';
+    '<div class="calc-row"><span class="calc-lbl">Q_frío (comp. ON)</span><span class="calc-val">5.390 W</span></div>'+
+    '<div class="calc-row"><span class="calc-lbl">Q_puerta = 15×(ΔT) W</span><span class="calc-val">variable</span></div>';
   const ov=document.getElementById('ordenSol');if(ov)ov.textContent=uk!==dash?uk:'--';
 }
 function updateStatusPanel(){
@@ -447,9 +456,16 @@ function simStep(){
   if(puertas){puertaTimer++;
     const pt=document.getElementById('puertaTimer');
     if(pt){const seg=puertaTimer*T_STEP;pt.textContent=seg>=60?Math.floor(seg/60)+'m '+Math.round(seg%60)+'s':seg+'s';}
+    if(puertaTimer>=MAX_PUERTA_STEPS){
+      clearInterval(simTimer);simTimer=null;simState='idle';
+      logEvent('pert','FALLA: Puerta abierta >5 min',k);
+      redrawCharts();updateQoS();updateBtns();
+      showFinModal(true);
+      return;
+    }
   }
   const aAct=compState?1:0,dAct=puertas?1:0;
-  const yk1=thermalStep(yPrev,T_STEP,pr.text_,pr.R,pr.C,pr.qfrio,pr.qpuerta,aAct,dAct);
+  const yk1=thermalStep(yPrev,T_STEP,pr.text_,pr.R,pr.C,pr.qfrio,aAct,dAct);
   const z=zonaCalc(ek);
   hist.t.push(k*T_STEP);hist.y.push(yk1);hist.f.push(fk);hist.e.push(ek);
   hist.u.push(uk);hist.a.push(aAct);hist.d.push(dAct);hist.zona.push(z);
@@ -503,7 +519,7 @@ function startSim(){
   hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};events=[];
   const evlog=document.getElementById('evlog');if(evlog)evlog.innerHTML='';
   const pf=document.getElementById('progFill');if(pf)pf.style.width='0%';
-  logEvent('info','Inicio T0='+pr.t0.toFixed(0)+'C r='+pr.ref.toFixed(0)+'C Qfrio='+pr.qfrio+'W',0);
+  logEvent('info','Inicio T0='+pr.t0.toFixed(0)+'°C Tref='+pr.ref.toFixed(0)+'°C Kp='+pr.kp+' Kd='+pr.kd,0);
   simState='running';updateBtns();initCharts();
   simTimer=setInterval(simStep,REAL_MS);
 }
@@ -535,9 +551,20 @@ function endSim(){
   const pf=document.getElementById('progFill');if(pf)pf.style.width='100%';
   const dl=document.getElementById('simDurLabel');if(dl)dl.textContent='100%';
   updateBtns();
-  showFinModal();
+  showFinModal(false);
 }
-function showFinModal(){
+function resetModalStyle(){
+  const ov=document.getElementById('modalFin');if(ov)ov.classList.remove('falla');
+  const box=document.getElementById('modalBox');
+  if(box)box.classList.remove('falla');
+  const icon=document.getElementById('modalIcon');
+  if(icon)icon.textContent='✅';
+  const title=document.getElementById('modalTitle');
+  if(title)title.textContent='Simulación finalizada';
+  const sub=document.getElementById('modalSubtitle');
+  if(sub)sub.textContent='Duración completada correctamente.';
+}
+function showFinModal(isFalla){
   const pr=params();
   const dur=Math.round(N*T_STEP/60);
   const yArr=hist.y, eArr=hist.e, aArr=hist.a;
@@ -558,6 +585,13 @@ function showFinModal(){
     '<div class=modal-stat><div class=ms-label>Compresor ON</div><div class=ms-value>'+onPct+'%</div></div>'+
     '<div class=modal-stat><div class=ms-label>Conmutaciones</div><div class=ms-value>'+switchCount+'</div></div>';
   const m=document.getElementById('modalFin');
+  if(isFalla){
+    const ov=document.getElementById('modalFin');if(ov)ov.classList.add('falla');
+    const box=document.getElementById('modalBox');if(box)box.classList.add('falla');
+    const icon=document.getElementById('modalIcon');if(icon)icon.textContent='⚠️';
+    const title=document.getElementById('modalTitle');if(title)title.textContent='Falla — Simulación detenida';
+    const sub=document.getElementById('modalSubtitle');if(sub)sub.textContent='Puerta abierta por más de 5 minutos.';
+  }
   if(m)m.classList.add('active');
 }
 
@@ -584,7 +618,9 @@ function buildExcel(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(eh),'Eventos');
   const ph=[['Parametro','Valor'],['r (C)',pr.ref],['T0 (C)',pr.t0],['dur (min)',pr.dur],
     ['Text (C)',pr.text_],['R',pr.R],['C',pr.C],['tau (s)',Math.round(pr.R*pr.C)],
-    ['Qfrio (W)',pr.qfrio],['Qpuerta (W)',pr.qpuerta],['Kp',pr.kp],['Kd',pr.kd],
+    ['R térmica (°C/W)',SYS_R],['C térmica (J/°C)',SYS_C],['Tau (s)',SYS_TAU],
+    ['Qfrío (W)',SYS_QFRIO],['K_puerta (W/°C)',SYS_KPUERTA],['u_inf',SYS_UINF],['u_sup',SYS_USUP],
+    ['Ref (°C)',SYS_REF],['Kp',pr.kp],['Kd',pr.kd],
     ['u_inf',pr.u1],['u_sup',pr.u2],['minOn',pr.minOn],['minOff',pr.minOff]];
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ph),'Parametros');
   const ise=hist.e.reduce((s,v)=>s+v*v,0)*T_STEP,iae=hist.e.reduce((s,v)=>s+Math.abs(v),0)*T_STEP;
@@ -600,19 +636,9 @@ function exportExcel(){if(!hist.t.length){alert('Ejecuta la simulacion primero.'
 document.addEventListener('DOMContentLoaded',()=>{
   bindSlider('kp','vKp',v=>parseFloat(v).toFixed(2));
   bindSlider('kd','vKd',v=>parseFloat(v).toFixed(0));
-  bindSlider('ref','vRef',v=>parseFloat(v).toFixed(1));
   bindSlider('t0','vT0',v=>parseFloat(v).toFixed(0));
   bindSlider('dur','vDur',v=>v+' min');
-  bindSlider('text_','vText',v=>v+' C');
-  bindSlider('rterm','vR',v=>parseFloat(v).toFixed(3));
-  bindSlider('cterm','vC',v=>parseInt(v).toLocaleString());
-  bindSlider('qfrio','vQf',v=>v+' W');
-  bindSlider('qpuerta','vQp',v=>v+' W');
-  bindSlider('u1','vU1',v=>parseFloat(v).toFixed(2));
-  bindSlider('u2','vU2',v=>parseFloat(v).toFixed(2));
-  document.getElementById('rterm').addEventListener('input',updTau);
-  document.getElementById('cterm').addEventListener('input',updTau);
-  updTau();
+  bindSlider('text_','vText',v=>v+' °C');
   document.getElementById('btnRun').addEventListener('click',()=>{if(simState==='paused')resumeSim();else startSim();});
   document.getElementById('btnPause').addEventListener('click',()=>{if(simState==='running')pauseSim();else if(simState==='paused')resumeSim();});
   document.getElementById('btnStep').addEventListener('click',stepSim);
@@ -626,14 +652,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 
 <div class="modal-overlay" id="modalFin">
-  <div class="modal-box">
-    <div class="modal-icon">&#x2705;</div>
-    <div class="modal-title">Simulaci&oacute;n finalizada</div>
+  <div class="modal-box" id="modalBox">
+    <div class="modal-icon" id="modalIcon">&#x2705;</div>
+    <div class="modal-title" id="modalTitle">Simulaci&oacute;n finalizada</div>
     <div class="modal-sub" id="modalSubtitle">Duraci&oacute;n completada correctamente.</div>
     <div class="modal-stats" id="modalStats"></div>
     <div class="modal-btns">
       <button class="btn btn-green" onclick="buildExcel();" style="font-size:13px;padding:10px;">&#x2B07; Descargar Excel</button>
-      <button class="btn btn-blue" onclick="document.getElementById('modalFin').classList.remove('active')" style="font-size:12px;padding:8px;">Cerrar</button>
+      <button class="btn btn-blue" id="modalCloseBtn" onclick="document.getElementById('modalFin').classList.remove('active');resetModalStyle();" style="font-size:12px;padding:8px;">Cerrar</button>
     </div>
   </div>
 </div>
