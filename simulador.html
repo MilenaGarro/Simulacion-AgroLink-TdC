@@ -66,6 +66,11 @@ aside{background:rgba(2,26,53,0.6);border-right:1px solid var(--border);overflow
 .metric{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border2);font-size:11px;color:var(--muted);}
 .metric:last-child{border-bottom:none;}
 .const-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(100,180,255,0.08);}
+/* Plotly modebar oscura */
+.modebar-container{background:transparent!important;}
+.modebar-btn path{fill:#4a7a9b!important;}
+.modebar-btn:hover path{fill:#81bf5f!important;}
+.modebar{background:rgba(1,34,67,0.7)!important;border-radius:4px!important;}
 .const-lbl{font-size:11px;color:#a8c4e0;flex:1;}
 .const-val{font-size:11px;font-weight:700;color:#e8f8ff;text-align:right;font-variant-numeric:tabular-nums;}
 .metric strong{color:var(--text);font-variant-numeric:tabular-nums;font-size:12px;}
@@ -249,6 +254,9 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     <div class="chart-col">
       <div class="cbox"><div class="clabel">a(k) &mdash; Actuador (compresor)</div><div id="pA" style="height:150px"></div></div>
       <div class="cbox"><div class="clabel">d(t) &mdash; Perturbaci&oacute;n: apertura de puertas</div><div id="pD" style="height:150px"></div></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;padding-right:4px;">
+        <button class="btn btn-outline" onclick="resetZoom()" style="font-size:11px;padding:4px 10px;">&#x21BA; Reset zoom</button>
+      </div>
       <div class="cbox"><div class="clabel">f(k) &mdash; Sensor Teltonika BTSMP1</div><div id="pF" style="height:150px"></div></div>
     </div>
     <div class="chart-col">
@@ -266,6 +274,8 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
 const T_STEP=60,REAL_MS=1000;
 let simState='idle',simTimer=null;
 let hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};
+// Señal continua y(t): valores intermedios cada 1 s simulado (t en minutos). No participa del controlador.
+let cont={t:[],y:[]};
 let events=[],k=0,N=0;
 let puertas=false,puertaTimer=0,puertaAutoMin=0;
 let compState=false,onCount=0,offCount=0,ePrev=0,yPrev=0;
@@ -328,12 +338,13 @@ function mkLayout(title,yaxisExtra){
     font:{color:'#9ab3cc',size:10,family:'Inter,sans-serif'},
     margin:{t:28,r:10,b:34,l:46},
     title:{text:title,font:{size:11,color:'#c8dff0'},x:0.01,xanchor:'left'},
-    xaxis:{color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)',title:'Tiempo (min)'},
-    yaxis:{...yaxisExtra,color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)'},
+    xaxis:{color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)',title:'Tiempo (min)',fixedrange:false},
+    yaxis:{...yaxisExtra,color:'#3a5a7a',gridcolor:'rgba(255,255,255,0.05)',zerolinecolor:'rgba(255,255,255,0.1)',fixedrange:true},
+    dragmode:'pan',
     showlegend:false,hovermode:'x unified'};
 }
 function initCharts(){
-  const cfg={responsive:true,displayModeBar:false};
+  const cfg={responsive:true,scrollZoom:true,displayModeBar:true,modeBarButtonsToRemove:['zoom2d','zoomIn2d','zoomOut2d','autoScale2d','lasso2d','select2d','toImage'],modeBarButtonsToAdd:[],displaylogo:false};
   Plotly.newPlot('pY',[
     {x:[],y:[],name:'y(t)',mode:'lines',line:{color:'#4a9eff',width:1.5},fill:'tozeroy',fillcolor:'rgba(74,158,255,0.07)'},
     {x:[],y:[],name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
@@ -353,19 +364,24 @@ function initCharts(){
     {x:[],y:[],name:'a(k)',mode:'lines',line:{color:'#3fb950',width:1.5},fill:'tozeroy',fillcolor:'rgba(63,185,80,0.15)'}
   ],mkLayout('a(k) — Actuador (compresor)',{title:'',tickvals:[0,1],ticktext:['OFF','ON']}),cfg);
   Plotly.newPlot('pF',[
-    {x:[],y:[],name:'f(k)',mode:'lines',line:{color:'#3fb950',width:1.5}}
+    {x:[],y:[],name:'f(k)',mode:'lines+markers',line:{color:'#3fb950',width:1,dash:'dot'},marker:{color:'#3fb950',size:5}}
   ],mkLayout('f(k) — Sensor Teltonika BTSMP1',{title:'°C'}),cfg);
   Plotly.newPlot('pD',[
     {x:[],y:[],name:'d(t)',mode:'lines',line:{color:'#d4a017',width:1.5},fill:'tozeroy',fillcolor:'rgba(212,160,23,0.15)'}
   ],mkLayout('d(t) — Perturbación: apertura de puertas',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}),cfg);
+}
+function resetZoom(){
+  ['pY','pE','pDE','pU','pA','pF','pD'].forEach(id=>{
+    Plotly.relayout(id,{'xaxis.autorange':true,'yaxis.autorange':true});
+  });
 }
 function redrawCharts(){
   if(!hist.t.length)return;
   const pr=params(),tMin=hist.t.map(v=>+(v/60).toFixed(2));
   const de=hist.e.map((v,i)=>i===0?0:v-hist.e[i-1]);
   Plotly.react('pY',[
-    {x:tMin,y:hist.y,name:'y(t)',mode:'lines',line:{color:'#4a9eff',width:1.5},fill:'tozeroy',fillcolor:'rgba(74,158,255,0.07)'},
-    {x:tMin,y:tMin.map(()=>pr.ref),name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
+    {x:cont.t,y:cont.y,name:'y(t)',mode:'lines',line:{color:'#4a9eff',width:1.5},fill:'tozeroy',fillcolor:'rgba(74,158,255,0.07)'},
+    {x:[0,cont.t[cont.t.length-1]],y:[pr.ref,pr.ref],name:'Ref',mode:'lines',line:{color:'#81bf5f',width:1,dash:'dash'}}
   ],mkLayout('y(t) — Temperatura',{title:'°C'}));
   Plotly.react('pE',[{x:tMin,y:hist.e,name:'e(k)',mode:'lines',line:{color:'#bc8cff',width:1.5},fill:'tozeroy',fillcolor:'rgba(188,140,255,0.07)'}],mkLayout('e(k) — Error',{title:'°C'}));
   Plotly.react('pDE',[{x:tMin,y:de,name:'Δe(k)',mode:'lines',line:{color:'#c478f0',width:1.5},fill:'tozeroy',fillcolor:'rgba(196,120,240,0.07)'}],mkLayout('Δe(k) — Variación del error',{title:'°C/ciclo'}));
@@ -375,7 +391,7 @@ function redrawCharts(){
     {x:tMin,y:tMin.map(()=>pr.u2),name:'u_sup',mode:'lines',line:{color:'#e05252',width:1,dash:'dot'}}
   ],mkLayout('u(k) — Control PD',{title:'u.a.'}));
   Plotly.react('pA',[{x:tMin,y:hist.a,name:'a(k)',mode:'lines',line:{color:'#3fb950',width:1.5},fill:'tozeroy',fillcolor:'rgba(63,185,80,0.15)'}],mkLayout('a(k) — Actuador',{title:'',tickvals:[0,1],ticktext:['OFF','ON']}));
-  Plotly.react('pF',[{x:tMin,y:hist.f,name:'f(k)',mode:'lines',line:{color:'#3fb950',width:1.5}}],mkLayout('f(k) — Sensor',{title:'°C'}));
+  Plotly.react('pF',[{x:tMin,y:hist.f,name:'f(k)',mode:'lines+markers',line:{color:'#3fb950',width:1,dash:'dot'},marker:{color:'#3fb950',size:5}}],mkLayout('f(k) — Sensor',{title:'°C'}));
   Plotly.react('pD',[{x:tMin,y:hist.d,name:'d(t)',mode:'lines',line:{color:'#d4a017',width:1.5},fill:'tozeroy',fillcolor:'rgba(212,160,23,0.15)'}],mkLayout('d(t) — Perturbación',{title:'',tickvals:[0,1],ticktext:['Cerrada','Abierta']}));
 }
 
@@ -408,7 +424,7 @@ function updateStatusPanel(){
   }
   const yk=hist.y[hist.y.length-1],fk=hist.f[hist.f.length-1];
   const ek=hist.e[hist.e.length-1],uk=hist.u[hist.u.length-1];
-  const tmin=Math.round(k*T_STEP/60),z=zonaCalc(ek);
+  const tmin=Math.round(hist.t[hist.t.length-1]/60),z=zonaCalc(ek);
   set('mY',yk.toFixed(2)+' °C');set('mF',fk!=null?fk.toFixed(2)+' °C':dash);
   set('mE',(ek>=0?'+':'')+ek.toFixed(2)+' °C');set('mU',uk.toFixed(3));
   set('simTiempo','t = '+tmin+' min');
@@ -466,8 +482,16 @@ function simStep(){
   }
   const aAct=compState?1:0,dAct=puertas?1:0;
   const yk1=thermalStep(yPrev,T_STEP,pr.text_,pr.R,pr.C,pr.qfrio,aAct,dAct);
+  // y(t) continua: se evalúa el mismo modelo térmico cada 1 s dentro del intervalo [kT,(k+1)T)
+  // con las entradas (a,d) ya decididas. Es solo visualización: no genera decisiones de control.
+  for(let s=1;s<T_STEP;s++){
+    cont.t.push(+((k*T_STEP+s)/60).toFixed(4));
+    cont.y.push(thermalStep(yPrev,s,pr.text_,pr.R,pr.C,pr.qfrio,aAct,dAct));
+  }
+  cont.t.push((k+1)*T_STEP/60);cont.y.push(yk1);
   const z=zonaCalc(ek);
-  hist.t.push(k*T_STEP);hist.y.push(yk1);hist.f.push(fk);hist.e.push(ek);
+  // Muestra k: todas las señales corresponden al instante kT (y(kT)=yPrev, f(k)=medición de y(kT))
+  hist.t.push(k*T_STEP);hist.y.push(yPrev);hist.f.push(fk);hist.e.push(ek);
   hist.u.push(uk);hist.a.push(aAct);hist.d.push(dAct);hist.zona.push(z);
   yPrev=yk1;ePrev=ek;k++;
   updateStatusPanel();updateCalcPanel();
@@ -494,7 +518,7 @@ function cerrarPuertasUI(){
 }
 function resetSim(){
   clearInterval(simTimer);simTimer=null;simState='idle';
-  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};
+  hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};cont={t:[],y:[]};
   events=[];k=0;N=0;compState=false;onCount=0;offCount=0;ePrev=0;
   yPrev=params().t0;switchCount=0;puertas=false;puertaTimer=0;puertaAutoMin=0;
   const evlog=document.getElementById('evlog');
@@ -517,6 +541,7 @@ function startSim(){
   if(compState){onCount=1;offCount=0;}else{onCount=0;offCount=pr.minOff;}
   compState=false;onCount=0;offCount=pr.minOff;switchCount=0;puertas=false;puertaTimer=0;
   hist={t:[],y:[],f:[],e:[],u:[],a:[],d:[],zona:[]};events=[];
+  cont={t:[0],y:[pr.t0]};
   const evlog=document.getElementById('evlog');if(evlog)evlog.innerHTML='';
   const pf=document.getElementById('progFill');if(pf)pf.style.width='0%';
   logEvent('info','Inicio T0='+pr.t0.toFixed(0)+'°C Tref='+pr.ref.toFixed(0)+'°C Kp='+pr.kp+' Kd='+pr.kd,0);
