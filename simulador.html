@@ -89,6 +89,10 @@ aside{background:rgba(2,26,53,0.6);border-right:1px solid var(--border);overflow
 /* panel calculo */
 .calc-eq{background:rgba(1,60,120,0.3);border:1px solid var(--border2);border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.75;font-family:monospace;color:var(--text);}
 .calc-eq .hl{color:var(--green);font-weight:700;}
+.calc-row + .calc-row{border-top:1px solid var(--border2);margin-top:4px;padding-top:4px;}
+.calc-row{display:flex;align-items:flex-start;gap:6px;}
+.calc-row .info-wrap{margin-top:2px;}
+.calc-txt{flex:1;min-width:0;}
 .thresh-bar{position:relative;height:18px;background:rgba(1,60,120,0.3);border-radius:4px;overflow:hidden;margin:4px 0;}
 .thresh-bar .zone-off{position:absolute;top:0;bottom:0;background:rgba(224,82,82,.3);}
 .thresh-bar .zone-hold{position:absolute;top:0;bottom:0;background:rgba(212,160,23,.2);}
@@ -176,7 +180,7 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x2699; Configuraci&oacute;n<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:230px;">Controlador PD: u(k) = Kp&middot;e(k) + Kd&middot;&Delta;e(k)<br>u(k) &lt; u_inf (&minus;0,5) &rarr; compresor ON<br>u(k) &gt; u_sup (+0,5) &rarr; compresor OFF</span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x2699; Configuraci&oacute;n<span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:230px;">Controlador PD: u(k) = Kp&middot;e(k) + Kd&middot;&Delta;e(k)<br>u(k) &lt; u_inf (&minus;0.5) &rarr; compresor ON<br>u(k) &gt; u_sup (+0.5) &rarr; compresor OFF</span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="ctrl-row"><label>Kp &mdash; ganancia proporcional <span id="vKp">1.00</span></label><input type="range" id="kp" min="0.1" max="10" step="0.1" value="1"></div>
       <div class="ctrl-row"><label>Kd &mdash; ganancia derivativa <span id="vKd">2</span></label><input type="range" id="kd" min="0" max="300" step="1" value="2"></div>
@@ -396,24 +400,33 @@ function redrawCharts(){
 }
 
 function updateCalcPanel(){
-  const pr=params(),dash='--';
-  let ek=dash,dev=dash,uk=dash;
-  if(hist.e.length){
-    const ev=hist.e[hist.e.length-1],dv=hist.e.length>1?ev-hist.e[hist.e.length-2]:0,uv=pr.kp*ev+pr.kd*dv;
-    ek=ev.toFixed(3);dev=dv.toFixed(4);uk=uv.toFixed(4);
-  }
+  const pr=params();
+  // Formato numérico con coma decimal y signo menos tipográfico
+  const fmt=(v,d)=>(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d).replace('-','−');
+  const par=(v,d)=>v<0?'('+fmt(v,d)+')':fmt(v,d);
+  const num=v=>String(+(+v).toFixed(2));
   const cp=document.getElementById('calcPanel');
-  if(cp)cp.innerHTML=
-    '<div class="calc-row"><span class="calc-lbl">r (referencia)</span><span class="calc-val">'+pr.ref.toFixed(1)+' °C</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">e(k) = r − f(k)</span><span class="calc-val">'+ek+'</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">Δe(k)</span><span class="calc-val">'+dev+'</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">u(k) = Kp·e + Kd·Δe</span><span class="calc-val">'+uk+'</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">Kp / Kd</span><span class="calc-val">'+pr.kp.toFixed(2)+' / '+pr.kd.toFixed(0)+'</span></div>'+
-    '<hr style="border-color:var(--border);margin:4px 0">'+
-    '<div class="calc-row"><span class="calc-lbl">τ = R·C</span><span class="calc-val">'+Math.round(pr.R*pr.C)+' s</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">Q_frío (comp. ON)</span><span class="calc-val">5.390 W</span></div>'+
-    '<div class="calc-row"><span class="calc-lbl">Q_puerta = 15×(ΔT) W</span><span class="calc-val">variable</span></div>';
-  const ov=document.getElementById('ordenSol');if(ov)ov.textContent=uk!==dash?uk:'--';
+  // La estructura (filas + tooltips "i") se arma una sola vez; luego solo se actualizan los valores.
+  if(cp&&!cp.dataset.built){
+    const row=(id,tip)=>'<div class="calc-row"><span class="info-wrap"><span class="i-btn" tabindex="0">i</span><span class="i-tip" style="width:215px;">'+tip+'</span></span><span class="calc-txt" id="'+id+'"></span></div>';
+    cp.innerHTML=
+      row('cE','e(k) = r − f(k) &nbsp;[°C]')+
+      row('cDE','Δe(k) = e(k) − e(k−1) &nbsp;[°C]')+
+      row('cU','u(k) = Kp·e(k) + Kd·Δe(k)<br>u(k) &lt; '+fmt(SYS_UINF,1)+': pide encender el compresor<br>u(k) &gt; +'+fmt(SYS_USUP,1)+': pide apagarlo');
+    cp.dataset.built='1';
+  }
+  const set=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
+  let uOrden='--';
+  if(hist.e.length){
+    const n=hist.e.length,e=hist.e[n-1],f=hist.f[n-1],ePrev_=n>1?hist.e[n-2]:0,de=e-ePrev_,u=pr.kp*e+pr.kd*de;
+    set('cE','e(k) = '+num(pr.ref)+' − '+fmt(f,2)+' = '+fmt(e,2));
+    set('cDE','Δe(k) = '+fmt(e,2)+' − '+par(ePrev_,2)+' = '+fmt(de,2));
+    set('cU','u(k) = '+num(pr.kp)+' × '+par(e,2)+' + '+num(pr.kd)+' × '+par(de,2)+' = '+fmt(u,3));
+    uOrden=u.toFixed(4);
+  }else{
+    set('cE','e(k) = --');set('cDE','Δe(k) = --');set('cU','u(k) = --');
+  }
+  const ov=document.getElementById('ordenSol');if(ov)ov.textContent=uOrden;
 }
 function updateStatusPanel(){
   const dash='--';
@@ -560,8 +573,12 @@ function pauseSim(){
   logEvent('info','Pausa',k);updateBtns();
 }
 function stepSim(){
-  if(simState==='idle'){startSim();simState='paused';clearInterval(simTimer);simTimer=null;}
-  else if(simState==='paused'){simStep();}
+  // +1: avanza exactamente una muestra (60 s simulados) y deja la simulación en pausa
+  if(simState==='idle'){startSim();clearInterval(simTimer);simTimer=null;simState='paused';}
+  if(simState==='paused'){
+    simState='running';simStep();   // simStep solo corre en estado 'running'
+    if(simState==='running')simState='paused';  // si terminó o falló, simStep ya la dejó en 'idle'
+  }
   updateBtns();
 }
 function stopSim(){
