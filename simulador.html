@@ -191,7 +191,7 @@ main{overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:
     </div>
   </div>
   <div class="card">
-    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">Al abrir las puertas ingresa calor variable: Q = 15 W/°C × (T_ext − T_int). Si la puerta permanece abierta más de 5 minutos, la simulación se detiene por falla.</span></span> <span class="toggle">&#x25be;</span></div>
+    <div class="card-title" onclick="toggleCard(this)"><span class="info-wrap">&#x1F6AA; Puertas de carga<span class="i-btn" tabindex="0">i</span><span class="i-tip">Al abrir las puertas ingresa calor variable: Q = 100 W/°C × (T_ext − T_int). Si la puerta permanece abierta más de 5 minutos, la simulación se detiene por falla.</span></span> <span class="toggle">&#x25be;</span></div>
     <div class="card-body">
       <div class="metric">Estado <strong id="puertoState">Cerradas</strong></div>
       <div class="metric">Tiempo abierta <strong id="puertaTimer">&mdash;</strong></div>
@@ -299,7 +299,7 @@ function p(id){return parseFloat(document.getElementById(id).value);}
 // Parámetros constantes del sistema (Carrier Supra 550, cámara 30m³, 2160kg carga)
 const SYS_R=0.04,SYS_C=600000,SYS_TAU=SYS_R*SYS_C; // 24000 s
 const SYS_QFRIO=5390;
-const SYS_KPUERTA=15; // W/°C — Q_puerta = K_puerta × (T_ext − T_int) × d(t)
+const SYS_KPUERTA=100; // W/°C — Q_puerta = K_puerta × (T_ext − T_int) × d(t)
 const SYS_UINF=-0.5,SYS_USUP=0.5;
 const SYS_REF=1; // Temperatura de referencia fija (°C)
 const MAX_PUERTA_STEPS=5; // 5 intervalos de 60 s = 5 min completos permitidos; falla si sigue abierta después

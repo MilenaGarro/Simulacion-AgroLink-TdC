@@ -219,7 +219,7 @@
       <tr><td>Capacidad térmica efectiva</td><td><code>C</code></td><td>600.000</td><td>J/°C</td><td>Masa térmica equivalente del contenido (carga + aire + estructura). Estimación para 2.160 kg de carne refrigerada.</td></tr>
       <tr><td>Constante de tiempo</td><td><code>τ = R·C</code></td><td>24.000</td><td>s (6,67 h)</td><td>Tiempo característico de la dinámica térmica. Calculado automáticamente como R × C.</td></tr>
       <tr><td>Potencia frigorífica</td><td><code>Q<sub>frío</sub></code></td><td>5.390</td><td>W</td><td>Potencia de la unidad Carrier Transicold Supra 550 según ficha técnica. Actúa cuando el compresor está encendido.</td></tr>
-      <tr><td>Coeficiente de apertura de puertas</td><td><code>K<sub>puerta</sub></code></td><td>15</td><td>W/°C</td><td>
+      <tr><td>Coeficiente de apertura de puertas</td><td><code>K<sub>puerta</sub></code></td><td>100</td><td>W/°C</td><td>
         Calor que ingresa por diferencia de temperatura entre el exterior y el interior de la cámara al abrir las puertas:<br>
         <code>Q<sub>puerta</sub>(t) = K<sub>puerta</sub> × (T<sub>ext</sub> − T<sub>int</sub>) × d(t)</code><br>
         donde <em>d(t) = 1</em> con puertas abiertas y <em>d(t) = 0</em> con puertas cerradas.
@@ -256,7 +256,7 @@
     <div class="param"><div class="param-label">Setpoint r</div><div class="param-val">1 °C (fijo)</div></div>
     <div class="param"><div class="param-label">Rango admisible</div><div class="param-val">−2 a 4 °C</div></div>
     <div class="param"><div class="param-label">Período de muestreo</div><div class="param-val">T = 60 s</div></div>
-    <div class="param"><div class="param-label">K<sub>puerta</sub></div><div class="param-val">15 W/°C (estimado)</div></div>
+    <div class="param"><div class="param-label">K<sub>puerta</sub></div><div class="param-val">100 W/°C (estimado)</div></div>
     <div class="param"><div class="param-label">ON mínimo compresor</div><div class="param-val">1 ciclo (1 min)</div></div>
     <div class="param"><div class="param-label">OFF mínimo compresor</div><div class="param-val">10 ciclos (10 min)</div></div>
     <div class="param"><div class="param-label">Falla por puertas</div><div class="param-val">abierta &gt; 5 min → detiene simulación</div></div>
